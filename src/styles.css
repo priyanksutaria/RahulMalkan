@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+
+/*
+  Art direction: a printed magazine cover meets a trading screen.
+  Base is cool paper with ink type. Electric cobalt is the brand colour and is
+  used as full-bleed blocks, not as a glow. Highlighter lime marks key phrases,
+  the way students mark their notes, and is never a background for long text.
+
+  Each exam owns a colour everywhere it appears (panels, covers, book spines):
+    CA Final = cobalt, CA Inter = ink, CA Foundation = lime, beyond CA = paper.
+
+  Shape system: interactive things are pills; cards and media are 20px;
+  inputs are 14px; tags are 8px. Full-bleed colour panels are square.
+*/
+@theme {
+  --color-paper: #F2F2EE;
+  --color-paper-2: #E7E7E1;
+  --color-card: #FBFBF8;
+  --color-ink: #0C0C10;
+  --color-ink-2: #43434C;
+  --color-ink-3: #6A6A74;
+  --color-line: rgb(12 12 16 / 0.1);
+  --color-line-2: rgb(12 12 16 / 0.2);
+  --color-brand: #0B4F5E;
+  --color-brand-2: #13697B;
+  --color-brand-dk: #083843;
+  --color-hi: #E1FF3C;
+
+  --font-display: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+  --font-sans: 'Satoshi', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+}
+
+html { -webkit-text-size-adjust: 100%; background: var(--color-paper); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--color-hi); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+
+@layer components {
+  /* type */
+  .d { font-family: var(--font-display); font-weight: 800; letter-spacing: -.045em; line-height: .88; }
+  .h { font-family: var(--font-display); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+  .mono { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1440px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 56px); }
+
+  /* highlighter: a marker stroke through the lower half of the words */
+  .mark {
+    background-image: linear-gradient(var(--color-hi), var(--color-hi));
+    background-repeat: no-repeat; background-position: 0 85%;
+    background-size: var(--mk, 100%) .46em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    padding-inline: .04em;
+  }
+
+  /* buttons */
+  .btn {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 56px; padding: 0 28px; border-radius: 999px;
+    background: var(--color-brand); color: #fff; border: 0; cursor: pointer;
+    font: 700 16px var(--font-sans); text-decoration: none; white-space: nowrap;
+    transition: transform .2s var(--ease-out-expo), color .3s ease, box-shadow .3s ease;
+  }
+  .btn::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: var(--color-ink); transform: translateY(101%);
+    transition: transform .55s var(--ease-out-expo);
+  }
+  .btn:hover::after { transform: translateY(0); }
+  .btn:active { transform: scale(.97); }
+  .btn.ink { background: var(--color-ink); }
+  .btn.ink::after { background: var(--color-brand); }
+  .btn.light { background: #fff; color: var(--color-ink); }
+  .btn.light::after { background: var(--color-hi); }
+  .btn.hi { background: var(--color-hi); color: var(--color-ink); }
+  .btn.hi:hover { color: #fff; }
+  .btn.ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-line-2); }
+  .btn.ghost:hover { color: #fff; box-shadow: none; }
+  .btn.ghost-w { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .4); }
+  .btn.ghost-w::after { background: #fff; }
+  .btn.ghost-w:hover { color: var(--color-ink); }
+  .btn.s { min-height: 46px; padding: 0 20px; font-size: 15px; }
+  .btn .arr { transition: transform .45s var(--ease-out-expo); }
+  .btn:hover .arr { transform: translateX(4px); }
+
+  .chip {
+    min-height: 42px; padding: 0 18px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    border: 1.5px solid var(--color-line-2); background: transparent; color: var(--color-ink-2);
+    font: 600 15px var(--font-sans); transition: border-color .15s, background .15s, color .15s;
+  }
+  .chip:hover { border-color: var(--color-ink); color: var(--color-ink); }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"] { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px;
+    font: 500 11.5px var(--font-mono); letter-spacing: .04em; text-transform: uppercase;
+    background: rgb(12 12 16 / .06); color: var(--color-ink-2);
+  }
+  .tag.brand { background: color-mix(in srgb, var(--color-brand) 10%, transparent); color: var(--color-brand); }
+  .tag.hi { background: var(--color-hi); color: var(--color-ink); }
+
+  .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; animation: live 1.8s ease-out infinite; }
+  @keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent) } 100% { box-shadow: 0 0 0 10px transparent } }
+
+  .mq { display: flex; width: max-content; animation: mq 40s linear infinite; }
+  .mq-host:hover .mq { animation-play-state: paused; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+
+  .ul { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .4s var(--ease-out-expo); text-decoration: none; }
+  .ul:hover { background-size: 100% 1.5px; }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* 3D book */
+  .book { perspective: 1200px; }
+  .book-body { position: relative; transform-style: preserve-3d; transform: rotateY(-28deg) rotateX(5deg); transition: transform .9s var(--ease-out-expo); }
+  .book:hover .book-body, a:hover .book-body, a:focus-visible .book-body { transform: rotateY(-6deg) rotateX(0deg) translateY(-12px); }
+  .book-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 2px 8px 8px 2px; }
+  .book-pages { position: absolute; top: 4px; bottom: 4px; right: 0; width: 26px; transform-origin: right; transform: rotateY(90deg) translateX(13px); background: repeating-linear-gradient(90deg, #fff 0 1px, #D9D9D2 1px 2px); }
+  .book-spine { position: absolute; top: 0; bottom: 0; left: 0; width: 26px; transform-origin: left; transform: rotateY(-90deg); }
+
+  /* 3D ring of shorts */
+  .orbit-stage { perspective: 1800px; perspective-origin: 50% 40%; }
+  .orbit { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .orbit-card { position: absolute; left: 50%; top: 50%; backface-visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
