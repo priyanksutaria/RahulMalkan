@@ -1,10 +1,12 @@
-import { ListIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
+import { BooksIcon, CaretDownIcon, ListIcon, MagnifyingGlassIcon, PackageIcon, SignOutIcon, UserIcon, XIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
-import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
-import { CONTACT, NEXT_BATCH, SOCIAL, STORE, ytUrl } from '../data/catalog';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { CONTACT, NEXT_BATCH, SOCIAL, ytUrl } from '../data/catalog';
+import { firstName, initial, useAuth } from '../lib/auth';
 import { ArrowUR, EASE } from '../lib/motion';
 import { useCommandK } from './CommandK';
+import RMMark from './RMMark';
 
 const LINKS = [
   { to: '/courses', label: 'Courses' },
@@ -16,11 +18,9 @@ const LINKS = [
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link to="/" aria-label="Rahul Malkan, home" className="group flex items-center gap-2.5 no-underline">
-      <span className={`grid h-10 w-10 place-items-center rounded-full transition-transform duration-500 group-hover:-rotate-12 ${light ? 'bg-white text-brand' : 'bg-brand text-white'}`}>
-        <span className="h text-[15px] tracking-[-.06em]">RM</span>
-      </span>
-      <span className="h whitespace-nowrap text-[21px]">Rahul Malkan</span>
+    <Link to="/" aria-label="Rahul Malkan, home" className="group flex items-center gap-3 pl-1 no-underline">
+      <RMMark tone={light ? 'petrol' : 'paper'} className="h-[36px] w-auto overflow-visible" />
+      <span className="h whitespace-nowrap text-[21px] max-[380px]:hidden">Rahul Malkan</span>
     </Link>
   );
 }
@@ -31,6 +31,10 @@ export default function Nav() {
   const [menu, setMenu] = useState(false);
   const { open } = useCommandK();
   const loc = useLocation();
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const me = auth.status === 'in' ? auth.user : null;
+  const signInHref = `/signin${loc.pathname !== '/' && loc.pathname !== '/signin' ? `?next=${encodeURIComponent(loc.pathname + loc.search)}` : ''}`;
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
@@ -73,7 +77,8 @@ export default function Nav() {
             <button onClick={open} aria-label="Search courses, books and free notes" className="grid h-11 w-11 place-items-center rounded-full text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink">
               <MagnifyingGlassIcon size={20} weight="bold" />
             </button>
-            <a className="hidden px-3 text-[15px] font-semibold text-ink-2 no-underline hover:text-ink md:inline" href={`${STORE}/my-account/`}>Log in</a>
+            {me ? <AccountMenu name={firstName(me)} letter={initial(me)} onSignOut={() => { auth.signOut(); navigate('/'); }} />
+              : <Link className="hidden min-h-11 items-center px-3 text-[15px] font-semibold text-ink-2 no-underline hover:text-ink md:inline-flex" to={signInHref}>Log in</Link>}
             <Link className="btn s hidden sm:inline-flex" to="/courses">Explore courses</Link>
             <button onClick={() => setMenu((m) => !m)} className="grid h-11 w-11 place-items-center rounded-full bg-ink text-paper lg:hidden" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu}>
               {menu ? <XIcon size={20} weight="bold" /> : <ListIcon size={20} weight="bold" />}
@@ -102,8 +107,14 @@ export default function Nav() {
             <div className="mt-auto flex flex-col gap-6 pt-10">
               <div className="flex flex-wrap gap-3">
                 <Link className="btn light" to="/courses">Explore courses</Link>
-                <a className="btn ghost-w" href={`${STORE}/my-account/`}>Log in</a>
+                {me ? <Link className="btn ghost-w" to="/account">My courses</Link> : <Link className="btn ghost-w" to={signInHref}>Log in</Link>}
               </div>
+              {me && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-white/85">
+                  <span className="[overflow-wrap:anywhere]">Signed in as {me.email}</span>
+                  <button type="button" onClick={() => { auth.signOut(); navigate('/'); }} className="min-h-11 font-bold text-white underline underline-offset-4">Sign out</button>
+                </div>
+              )}
               <div className="flex flex-col gap-1 text-white/80">
                 <a href={CONTACT.tel}>{CONTACT.phone}</a>
                 <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
@@ -114,5 +125,57 @@ export default function Nav() {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+/** Initial + first name chip. Opens a small menu: My courses, Orders and tracking, Profile, Sign out. */
+function AccountMenu({ name, letter, onSignOut }: { name: string; letter: string; onSignOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const loc = useLocation();
+  useEffect(() => setOpen(false), [loc.pathname, loc.search]);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    const first = box.current?.querySelector<HTMLElement>('[role="menuitem"]');
+    first?.focus();
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
+  }, [open]);
+  const onMenuKey = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = [...(box.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+  };
+  const item = 'flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-[15px] font-semibold text-ink no-underline outline-none hover:bg-ink/[.06] focus-visible:bg-ink/[.06]';
+  return (
+    <div ref={box} className="relative">
+      <button ref={btn} type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-controls={id}
+        aria-label={`Account menu for ${name}`}
+        className="flex h-11 items-center gap-2 rounded-full pl-1 pr-1 text-[15px] font-semibold text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink md:pr-3">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-brand text-[15px] font-bold text-white">{letter}</span>
+        <span className="hidden max-w-[10ch] truncate md:inline">{name}</span>
+        <CaretDownIcon size={13} weight="bold" className={`hidden transition-transform md:inline ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div id={id} role="menu" aria-label="Account" onKeyDown={onMenuKey}
+            initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={{ duration: 0.2, ease: EASE }}
+            className="absolute right-0 top-[calc(100%+10px)] z-10 flex w-[240px] origin-top-right flex-col gap-0.5 rounded-[20px] bg-card p-2 shadow-[0_24px_60px_-24px_rgba(12,12,16,.45)] ring-1 ring-line">
+            <Link role="menuitem" to="/account" className={item}><BooksIcon size={18} weight="bold" className="text-brand" /> My courses</Link>
+            <Link role="menuitem" to="/account?tab=orders" className={item}><PackageIcon size={18} weight="bold" className="text-brand" /> Orders and tracking</Link>
+            <Link role="menuitem" to="/account?tab=profile" className={item}><UserIcon size={18} weight="bold" className="text-brand" /> Profile</Link>
+            <div className="my-1 h-px bg-line" />
+            <button role="menuitem" type="button" onClick={onSignOut} className={item}><SignOutIcon size={18} weight="bold" className="text-ink-3" /> Sign out</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

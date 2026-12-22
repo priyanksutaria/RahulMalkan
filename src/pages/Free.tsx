@@ -1,90 +1,115 @@
-import { DownloadSimpleIcon, FilePdfIcon, PlayIcon, TelegramLogoIcon, YoutubeLogoIcon } from '@phosphor-icons/react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { BooksIcon, ListBulletsIcon, YoutubeLogoIcon } from '@phosphor-icons/react';
+import { useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { PageHero } from '../components/Bits';
-import { FREE, SOCIAL } from '../data/catalog';
-import { Arrow, ArrowUR, EASE, Reveal } from '../lib/motion';
+import { fileSize, getFreeFiles } from '../lib/api';
+import { SOCIAL } from '../data/catalog';
+import { Arrow, ArrowUR, Reveal, Words } from '../lib/motion';
+import FreeHero from '../components/free/FreeHero';
+import Bay from '../components/free/Shelf';
+import { FileList, Tickets } from '../components/free/Loose';
+import { EXTRAS, FALLBACK, type Item, isPdf, knownBytes, knownSize } from '../components/free/data';
 
 const TYPES = ['All', 'Text book', 'Compiler', 'Revision', 'Group'];
 const EXAMS = ['All', 'CA Final', 'CA Inter', 'CA Foundation'];
+type View = 'shelf' | 'list';
 
 export default function Free() {
+  const reduce = useReducedMotion();
   const [type, setType] = useState('All');
   const [exam, setExam] = useState('All');
-  const list = FREE.filter((f) => (type === 'All' || f.type === type) && (exam === 'All' || f.exam === exam || f.exam === 'All'));
-  const pdfs = FREE.filter((f) => f.href.toLowerCase().endsWith('.pdf')).length;
+  const [view, setView] = useState<View>('shelf');
+  const [files, setFiles] = useState<Item[]>(FALLBACK);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getFreeFiles(ctrl.signal)
+      .then((rows) => {
+        const live: Item[] = rows
+          .filter((r) => r.url && r.title)
+          .map((r) => ({
+            exam: r.exam || 'All',
+            type: r.type || 'Text book',
+            title: r.title,
+            href: r.url,
+            size: fileSize(r.size) || knownSize(r.url) || undefined,
+            bytes: r.size || knownBytes(r.url) || undefined,
+          }));
+        if (live.length) setFiles([...live, ...EXTRAS.filter((x) => !live.some((l) => l.href === x.href))]);
+      })
+      .catch(() => { /* keep the build-time list */ });
+    return () => ctrl.abort();
+  }, []);
+
+  // New exams or types added in the admin get their own chip.
+  const types = [...TYPES, ...new Set(files.map((f) => f.type).filter((t) => !TYPES.includes(t)))];
+  const exams = [...EXAMS, ...new Set(files.map((f) => f.exam).filter((t) => !EXAMS.includes(t)))];
+  const list = files.filter((f) => (type === 'All' || f.type === type) && (exam === 'All' || f.exam === exam || f.exam === 'All'));
+
+  // shelf view: PDFs stand on their exam's shelf, everything else goes on the desk as a ticket
+  const onShelf = (f: Item) => isPdf(f) && f.exam !== 'All';
+  const bays = exams.filter((e) => e !== 'All').map((e) => ({ exam: e, books: list.filter((f) => onShelf(f) && f.exam === e) })).filter((b) => b.books.length);
+  const loose = list.filter((f) => !onShelf(f));
+
+  const browse = () => document.getElementById('library')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  const reset = () => { setType('All'); setExam('All'); };
 
   return (
     <>
-      <PageHero
-        title="Free to learn."
-        accent="Free to keep."
-        side={
-          <div className="relative hidden h-[320px] lg:block" aria-hidden="true">
-            {[0, 1, 2].map((i) => (
-              <motion.div key={i} className="absolute left-1/2 top-1/2 h-[260px] w-[200px] rounded-[10px] bg-paper p-5 text-ink shadow-[0_30px_50px_-24px_rgba(12,12,16,.45)]"
-                initial={{ x: '-50%', y: '-40%', rotate: 0, opacity: 0 }} animate={{ x: `${-50 + (i - 1) * 36}%`, y: '-50%', rotate: (i - 1) * 9, opacity: 1 }} transition={{ delay: 0.3 + i * 0.12, duration: 1, ease: EASE }}>
-                <div className="text-[11px] font-bold text-brand-dk">PDF</div>
-                <div className="d mt-3 text-[30px] leading-none">{['FR', 'AFM', 'AA'][i]}</div>
-                <div className="mt-2 text-[11px] font-bold text-ink/50">{['Compiler 4.0', 'Text book', 'Compiler 5.0'][i]}</div>
-              </motion.div>
-            ))}
-          </div>
-        }
-      >
-        <p className="max-w-[48ch] text-[19px] leading-relaxed text-ink-2">{pdfs} text books and compilers, the same ones the courses use, plus revision lectures and Telegram groups.</p>
-      </PageHero>
+      <FreeHero files={files} onBrowse={browse} />
 
-      <section className="pb-[clamp(56px,8vw,96px)]">
-        <div className="wrap flex flex-col gap-8">
-          <div className="flex flex-col gap-3">
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">{TYPES.map((t) => <button key={t} className="chip shrink-0 !min-h-[40px]" aria-pressed={type === t} onClick={() => setType(t)}>{t}</button>)}</div>
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">{EXAMS.map((t) => <button key={t} className="chip shrink-0 !min-h-[40px]" aria-pressed={exam === t} onClick={() => setExam(t)}>{t === 'All' ? 'Every exam' : t}</button>)}</div>
+      <section id="library" className="fl-dark scroll-mt-6 bg-brand-dk pb-[clamp(72px,9vw,128px)] pt-[clamp(40px,6vw,88px)] text-paper">
+        <div className="wrap flex flex-col gap-12">
+          <h2 className="d text-[clamp(48px,6.6vw,104px)]">
+            <Words inView text="Take any book" stagger={0.04} /><br /><span className="text-paper/55"><Words inView text="off the shelf." delay={0.15} stagger={0.04} /></span>
+          </h2>
+
+          <div className="flex flex-col gap-5 border-y border-paper/15 py-5 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex min-w-0 flex-col gap-3">
+              <div role="group" aria-label="Kind" className="no-scrollbar -mx-5 flex items-center gap-2 overflow-x-auto px-5 md:mx-0 md:px-0" data-lenis-prevent>
+                {types.map((t) => <button key={t} className="fl-chip shrink-0" aria-pressed={type === t} onClick={() => setType(t)}>{t === 'All' ? 'Everything' : t}</button>)}
+              </div>
+              <div role="group" aria-label="Exam" className="no-scrollbar -mx-5 flex items-center gap-2 overflow-x-auto px-5 md:mx-0 md:px-0" data-lenis-prevent>
+                {exams.map((t) => <button key={t} className="fl-chip shrink-0" aria-pressed={exam === t} onClick={() => setExam(t)}>{t === 'All' ? 'Every exam' : t}</button>)}
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-5 lg:flex-col lg:items-end">
+              <div role="group" aria-label="View" className="fl-seg">
+                <button aria-pressed={view === 'shelf'} onClick={() => setView('shelf')}><BooksIcon size={18} weight="bold" aria-hidden="true" />Shelf</button>
+                <button aria-pressed={view === 'list'} onClick={() => setView('list')}><ListBulletsIcon size={18} weight="bold" aria-hidden="true" />List</button>
+              </div>
+              <span className="num text-[14px] text-paper/60" aria-live="polite">Showing {list.length} of {files.length}</span>
+            </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {list.map((f) => {
-                const pdf = f.href.toLowerCase().endsWith('.pdf');
-                const group = f.type === 'Group';
-                const I = pdf ? FilePdfIcon : group ? TelegramLogoIcon : PlayIcon;
-                return (
-                  <motion.a layout key={f.href} href={f.href} target="_blank" rel="noopener"
-                    initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: EASE }}
-                    className="group flex min-h-[190px] flex-col justify-between gap-6 rounded-[28px] bg-card p-6 no-underline ring-1 ring-line transition-[transform,box-shadow] duration-500 [transition-timing-function:var(--ease-out-expo)] hover:-translate-y-1 hover:ring-line-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className={`grid h-12 w-12 place-items-center rounded-full ${pdf ? 'bg-brand/10 text-brand' : 'bg-ink/[.06] text-ink'}`}><I size={22} weight="fill" /></span>
-                      <span className="tag">{f.exam === 'All' ? 'All CA' : f.exam}</span>
-                    </div>
-                    <div>
-                      <div className="text-[18px] font-bold leading-snug">{f.title}</div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className="text-[14px] text-ink-3">{f.type}</span>
-                        <span className="flex items-center gap-1.5 text-[14px] font-bold text-brand">
-                          {pdf ? <>Download <DownloadSimpleIcon size={15} weight="bold" className="transition-transform group-hover:translate-y-0.5" /></> : <>{group ? 'Join' : 'Watch'} <ArrowUR size={14} /></>}
-                        </span>
-                      </div>
-                    </div>
-                  </motion.a>
-                );
-              })}
-            </AnimatePresence>
-          </div>
+          {list.length === 0 ? (
+            <div className="flex flex-col items-start gap-5 rounded-[20px] border border-dashed border-paper/25 p-8 md:p-12">
+              <p className="h text-[clamp(24px,2.6vw,34px)]">Nothing here for that pick yet.</p>
+              <p className="max-w-[48ch] text-paper/70">New books are added from time to time. Try every exam, or another kind of file.</p>
+              <button className="btn light s" onClick={reset}>Show everything</button>
+            </div>
+          ) : view === 'shelf' ? (
+            <div className="flex flex-col gap-[clamp(64px,8vw,112px)]">
+              {bays.map((b) => <Bay key={b.exam} exam={b.exam} books={b.books} />)}
+              <Tickets items={loose} />
+            </div>
+          ) : (
+            <FileList items={list} />
+          )}
         </div>
       </section>
 
-      <section className="pb-[clamp(64px,9vw,120px)]">
+      <section className="py-[clamp(64px,9vw,120px)]">
         <div className="wrap grid gap-5 md:grid-cols-[1.2fr_1fr]">
           <Reveal>
-            <a href={SOCIAL.youtube} target="_blank" rel="noopener" className="group flex h-full min-h-[300px] flex-col justify-between gap-10 rounded-[28px] bg-brand p-8 text-white no-underline md:p-10">
+            <a href={SOCIAL.youtube} target="_blank" rel="noopener" className="group flex h-full min-h-[300px] flex-col justify-between gap-10 rounded-[20px] bg-brand p-8 text-white no-underline md:p-10">
               <YoutubeLogoIcon size={40} weight="fill" />
               <span className="d max-w-[16ch] text-[clamp(32px,3.6vw,52px)]">Lectures and revision, free on YouTube.</span>
               <span className="flex items-center gap-2 font-bold">Open the channel <ArrowUR /></span>
             </a>
           </Reveal>
           <Reveal delay={0.08}>
-            <Link to="/courses" className="group flex h-full min-h-[300px] flex-col justify-between gap-10 rounded-[28px] bg-paper-2 p-8 no-underline md:p-10">
+            <Link to="/courses" className="group flex h-full min-h-[300px] flex-col justify-between gap-10 rounded-[20px] bg-paper-2 p-8 no-underline md:p-10">
               <span className="text-[15px] font-bold text-ink-3">Liked the notes?</span>
               <span className="d max-w-[14ch] text-[clamp(32px,3.6vw,52px)]">Go deeper with the full course.</span>
               <span className="flex items-center gap-2 font-bold text-brand">Explore courses <Arrow /></span>

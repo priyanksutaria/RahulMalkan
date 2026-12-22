@@ -2,8 +2,10 @@ import { DownloadSimpleIcon, FlagCheckeredIcon, PlusIcon } from '@phosphor-icons
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { Book3D, CourseCard, CourseCover, kindLabel } from '../components/Bits';
-import { CONTACT, COURSES, FREE, bySlug, inr, priceLabel } from '../data/catalog';
+import { CourseCard, kindLabel } from '../components/Bits';
+import Checkout from '../components/Checkout';
+import { CoursePoster } from '../components/CoursePoster';
+import { CONTACT, COURSES, FREE, bySlug, inr, priceLabel, sellsHere, withGst } from '../data/catalog';
 import { Arrow, ArrowUR, EASE, Magnetic, Reveal, Words } from '../lib/motion';
 import NotFound from './NotFound';
 
@@ -12,13 +14,15 @@ export default function CourseDetail() {
   const c = bySlug(slug);
   const [mode, setMode] = useState(0);
   const [open, setOpen] = useState(0);
+  const [buying, setBuying] = useState(false);
   if (!c) return <NotFound />;
 
   const external = c.buy.startsWith('http');
   const notes = FREE.filter((f) => f.exam === c.exam && f.type !== 'Group').slice(0, 4);
   const related = COURSES.filter((x) => x.exam === c.exam && x.slug !== c.slug && x.kind !== 'book' && !x.slug.endsWith('-4m')).slice(0, 3);
   const cta = c.kind === 'platform' ? (c.status === 'Coming soon' ? 'Tell me when it opens' : 'Go to RM Atom') : c.kind === 'book' ? 'Buy this book' : c.kind === 'live' ? 'Reserve a seat' : 'Enrol now';
-  const cfa = c.exam === 'CFA' && !!c.price;
+  const cfa = c.exam === 'CFA' && c.kind === 'platform' && !!c.price;
+  const exact = c.kind === 'platform' ? undefined : c.modePrice ? c.modePrice[mode] : c.price && !c.price[1] ? c.price[0] : undefined;
   const price = c.modePrice ? inr(c.modePrice[mode]) : c.price ? (c.price[1] ? `${inr(c.price[0])} to ${inr(c.price[1])}` : inr(c.price[0])) : priceLabel(c);
   const mrp = c.modeMrp ? c.modeMrp[mode] : c.mrp;
 
@@ -30,6 +34,9 @@ export default function CourseDetail() {
             <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 text-[14px] text-ink-3">
               <Link className="ul" to="/courses">Courses</Link>/<Link className="ul" to={`/courses?exam=${encodeURIComponent(c.exam)}`}>{c.exam}</Link>
             </nav>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.9, ease: EASE }}>
+              <CoursePoster c={c} size="hero" className="overflow-hidden rounded-[20px]" />
+            </motion.div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="tag">{kindLabel(c)}</span>
               {c.off && <span className="tag brand">{c.off}</span>}
@@ -51,7 +58,6 @@ export default function CourseDetail() {
 
           <motion.aside initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.9, ease: EASE }} className="lg:sticky lg:top-28 lg:self-start">
             <div className="overflow-hidden rounded-[28px] bg-card ring-1 ring-line-2 shadow-[0_50px_80px_-40px_rgba(12,12,16,.45)]">
-              {c.kind === 'book' ? <div className="flex justify-center bg-paper-2 py-10"><Book3D c={c} w={170} /></div> : <CourseCover c={c} />}
               <div className="flex flex-col gap-5 p-6">
                 {c.modes && (
                   <div className="flex flex-col gap-2">
@@ -70,10 +76,12 @@ export default function CourseDetail() {
                     {mrp && <span className="num text-[14px] text-ink-3 line-through">{inr(mrp)}</span>}
                   </span>
                 </div>
-                {c.modeNote ? <p className="-mt-2 text-[14px] leading-relaxed text-ink-2">{c.modeNote[mode]}</p>
-                  : c.modes && <p className="-mt-2 text-[13.5px] text-ink-3">The exact price for <b className="text-ink-2">{c.modes[mode]}</b> is shown at checkout.</p>}
+                {exact !== undefined && <p className="-mt-2 text-[13.5px] text-ink-3"><b className="num text-ink-2">{inr(withGst(exact))}</b> with 18% GST{c.modes ? <> for <b className="text-ink-2">{c.modes[mode]}</b></> : null}.</p>}
+                {c.modeNote && <p className="-mt-2 text-[14px] leading-relaxed text-ink-2">{c.modeNote[mode]}</p>}
                 <Magnetic strength={0.15} className="flex w-full">
-                  {external
+                  {sellsHere(c)
+                    ? <button type="button" className="btn w-full !min-h-[58px] !text-[17px]" onClick={() => setBuying(true)}>{cta} <Arrow /></button>
+                    : external
                     ? <a className="btn w-full !min-h-[58px] !text-[17px]" href={c.buy} target="_blank" rel="noopener">{cta} <ArrowUR /></a>
                     : <Link className="btn w-full !min-h-[58px] !text-[17px]" to={`${c.buy}?topic=${encodeURIComponent(c.title)}`}>{cta} <Arrow /></Link>}
                 </Magnetic>
@@ -83,6 +91,7 @@ export default function CourseDetail() {
               </div>
             </div>
           </motion.aside>
+          {sellsHere(c) && <Checkout slug={c.slug} variantIndex={c.modes ? mode : 0} open={buying} onClose={() => setBuying(false)} />}
         </div>
       </section>
 

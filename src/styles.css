@@ -145,3 +145,99 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* free library ------------------------------------------------------------
+   The /free page is a dark petrol desk with the PDFs as real objects on it,
+   built from CSS boxes (preserve-3d). Only transform and opacity animate.
+   Opacity is never animated on a 3D box itself, since that flattens it. */
+.fl-desk {
+  background:
+    linear-gradient(to bottom, transparent 62%, var(--color-brand-dk)),
+    radial-gradient(110% 85% at 74% 42%, #0D5869 0%, var(--color-brand-dk) 56%, #052B34 100%);
+}
+.fl-desk :focus-visible, .fl-dark :focus-visible { outline-color: var(--color-hi); }
+.fl-3d { transform-style: preserve-3d; }
+.fl-face { position: absolute; left: 0; top: 0; backface-visibility: hidden; }
+/* in a 3D box only the faces take the pointer; the empty wrapper boxes would win ties otherwise */
+.fl-shelf .fl-3d, .fl-scene .fl-3d { pointer-events: none; }
+.fl-shelf .fl-face, .fl-scene .fl-face { pointer-events: auto; }
+.fl-scene { perspective: 1900px; perspective-origin: 50% 28%; }
+
+/* page block seen from the edge: cover boards at both sides, paper between */
+.fl-pages-flat, .fl-top {
+  background:
+    linear-gradient(90deg, var(--board) 0 3px, transparent 3px calc(100% - 3px), var(--board) calc(100% - 3px)),
+    repeating-linear-gradient(90deg, #F3F2EA 0 2px, #CFCEC4 2px 3px);
+}
+.fl-pile-book { transition: transform .8s var(--ease-out-expo); }
+@media (hover: hover) { .fl-pile-book:hover { transform: translate3d(0, 54px, 6px); } }
+
+/* standing books on a shelf */
+.fl-shelf { perspective: 1500px; perspective-origin: 50% 8%; }
+.fl-book { transform-origin: 50% 100%; transform: translateX(var(--shift, 0px)); transition: transform .75s var(--ease-out-expo); cursor: pointer; outline: none; }
+.fl-book[data-lean="true"] { transform-origin: 0 100%; transform: translateX(calc(var(--shift, 0px) + var(--lean-x, 20px))) rotateZ(-4deg); }
+/* the picked book slides forward and turns to show its cover; the books after it slide over to make room */
+.fl-book[data-on="true"] { transform-origin: 50% 100%; transform: translate3d(0, -20px, calc(var(--d) * .46)) rotateY(-26deg); }
+.fl-book:focus-visible .fl-spine { outline: 2px solid var(--color-hi); outline-offset: 3px; }
+/* while a book is kept open, pointing at the others only lifts them a little */
+@media (hover: hover) {
+  .fl-shelf[data-kept="true"] .fl-book:not([data-on="true"]):not([data-lean="true"]):hover { transform: translate3d(var(--shift, 0px), -12px, 0); }
+}
+/* a kept book wears a lime tab on its top edge */
+.fl-book[data-kept="true"] .fl-spine { box-shadow: inset 0 4px 0 var(--color-hi); }
+.fl-spine {
+  background-image: linear-gradient(90deg, rgb(0 0 0 / .26), rgb(255 255 255 / .07) 32%, transparent 58%, rgb(0 0 0 / .2));
+  border-radius: 2px 2px 0 0;
+}
+.fl-vert { writing-mode: vertical-rl; }
+.fl-cover { height: 100%; left: 100%; transform-origin: 0 50%; transform: rotateY(90deg); }
+.fl-back { height: 100%; left: auto; right: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.fl-top { width: 100%; top: auto; bottom: 100%; transform-origin: 50% 100%; transform: rotateX(90deg); }
+.fl-plank {
+  transform-style: preserve-3d; border-radius: 0 0 3px 3px;
+  background: linear-gradient(#106273, #0B4F5E);
+  box-shadow: 0 30px 34px -18px rgb(2 14 18 / .85);
+}
+.fl-plank::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--d);
+  transform-origin: 50% 100%; transform: rotateX(90deg);
+  background: linear-gradient(to top, #13697B, #0A4553);
+}
+
+/* the reading stand */
+.fl-stand { perspective: 1700px; perspective-origin: 50% 0%; }
+.fl-spread { transform: rotateX(14deg); transform-origin: 50% 100%; box-shadow: 0 44px 60px -34px rgb(2 14 18 / .95); border-radius: 6px; }
+.fl-page-l { box-shadow: inset -22px 0 26px -18px var(--gutter); }
+.fl-page-r { box-shadow: inset 22px 0 26px -18px rgb(12 12 16 / .3); }
+.fl-leaf { transform-origin: 0 50%; }
+.fl-ledge { background: linear-gradient(#13697B, #0B4F5E); box-shadow: 0 22px 30px -14px rgb(2 14 18 / .9); }
+
+/* tickets for lectures and groups */
+.fl-ticket {
+  --stub: 72px;
+  display: flex; min-height: 132px; height: 100%; color: var(--color-ink); text-decoration: none;
+  background: var(--color-card); border-radius: 10px;
+  -webkit-mask: radial-gradient(circle at var(--stub) 0, #0000 9px, #000 9.5px) top / 100% 51% no-repeat, radial-gradient(circle at var(--stub) 100%, #0000 9px, #000 9.5px) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at var(--stub) 0, #0000 9px, #000 9.5px) top / 100% 51% no-repeat, radial-gradient(circle at var(--stub) 100%, #0000 9px, #000 9.5px) bottom / 100% 51% no-repeat;
+  transform: rotate(var(--tilt, 0deg)); transition: transform .6s var(--ease-out-expo);
+}
+.fl-ticket:hover, .fl-ticket:focus-visible { transform: translateY(-8px) rotate(0deg); }
+.fl-ticket:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--color-brand); }
+@media (min-width: 640px) { .fl-ticket { min-height: 168px; } }
+.fl-stub { display: grid; place-items: center; width: var(--stub); flex: none; color: var(--color-brand); border-right: 2px dashed rgb(12 12 16 / .18); }
+
+/* controls on the dark desk */
+.fl-chip {
+  min-height: 42px; padding: 0 17px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 1.5px solid rgb(242 242 238 / .22); background: transparent; color: rgb(242 242 238 / .8);
+  font: 600 15px var(--font-sans); transition: border-color .15s, background .15s, color .15s;
+}
+.fl-chip:hover { border-color: var(--color-paper); color: var(--color-paper); }
+.fl-chip[aria-pressed="true"] { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); }
+.fl-seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgb(242 242 238 / .22); }
+.fl-seg button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer;
+  background: transparent; color: rgb(242 242 238 / .8); font: 700 15px var(--font-sans); transition: background .2s, color .2s;
+}
+.fl-seg button[aria-pressed="true"] { background: var(--color-hi); color: var(--color-ink); }
+/* end free library */

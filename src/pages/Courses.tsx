@@ -128,7 +128,7 @@ export default function Courses() {
             </motion.div>
           )}
 
-          <p className="mt-8 max-w-[80ch] text-[14px] text-ink-3">Prices exclude GST. A “from” price means the course has more than one mode (Google Drive or pendrive, PDF or printed notes); pick yours on the course page. CFA® courses run on RM Atom, our study platform.</p>
+          <p className="mt-8 max-w-[80ch] text-[14px] text-ink-3">Prices exclude GST. A “from” price means the course has more than one mode (Google Drive with PDF notes, or with printed notes); pick yours on the course page. CFA® courses run on RM Atom, our study platform.</p>
         </div>
       </section>
     </>

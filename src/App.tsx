@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { CommandKProvider } from './components/CommandK';
 import Footer from './components/Footer';
@@ -14,10 +14,18 @@ import CourseDetail from './pages/CourseDetail';
 import Courses from './pages/Courses';
 import Free from './pages/Free';
 import Home from './pages/Home';
+import Legal from './pages/Legal';
 import Live from './pages/Live';
 import NotFound from './pages/NotFound';
+import SignInPage from './pages/SignInPage';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const Admin = lazy(() => import('./pages/Admin'));
+const Account = lazy(() => import('./pages/Account'));
+
+/** Holds the page height while the account bundle loads, so the footer does not jump up. */
+const PageHold = () => <div className="min-h-[70dvh]" aria-busy="true" />;
 
 let lenis: Lenis | null = null;
 const IO = [0.76, 0, 0.24, 1] as const;
@@ -61,6 +69,8 @@ export default function App() {
     document.querySelector(loc.hash)?.scrollIntoView();
   }, [loc.hash]);
 
+  if (loc.pathname.startsWith('/admin')) return <Suspense fallback={null}><Admin /></Suspense>;
+
   return (
     <CommandKProvider>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-white focus:p-3">Skip to content</a>
@@ -77,6 +87,9 @@ export default function App() {
             <Route path="/free" element={<Free />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/legal/:slug" element={<Legal />} />
+            <Route path="/signin" element={<SignInPage />} />
+            <Route path="/account" element={<Suspense fallback={<PageHold />}><Account /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </motion.main>

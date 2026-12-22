@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { PageHero } from '../components/Bits';
 import CandleChart from '../components/CandleChart';
 import { CONTACT, COURSES, inr } from '../data/catalog';
-import { Arrow, ArrowUR, EASE, Reveal } from '../lib/motion';
+import { Arrow, EASE, Reveal } from '../lib/motion';
 import { EnquiryForm } from './Contact';
 
 export default function Live() {
@@ -39,11 +39,11 @@ export default function Live() {
                   <li className="flex items-center gap-3"><ChalkboardTeacherIcon size={20} weight="bold" />Classroom, Kandivali West</li>
                   <li className="flex items-center gap-3"><VideoCameraIcon size={20} weight="bold" />Live online at the same time</li>
                 </ul>
-                <a className={`btn mt-auto w-full ${i === 0 ? 'light' : ''}`} href={b.buy} target="_blank" rel="noopener">Reserve a seat <ArrowUR /></a>
+                <Link className={`btn mt-auto w-full ${i === 0 ? 'light' : ''}`} to={`/courses/${b.slug}`}>Reserve a seat <Arrow /></Link>
               </motion.article>
             ))}
           </div>
-          <p className="text-[14px] text-ink-3">Fees are as listed on the store. For the next start date, days and timings, call <a className="ul font-bold text-ink" href={CONTACT.tel}>{CONTACT.phone}</a> or use the form below.</p>
+          <p className="text-[14px] text-ink-3">Fees exclude 18% GST and are paid online on the batch page. For the next start date, days and timings, call <a className="ul font-bold text-ink" href={CONTACT.tel}>{CONTACT.phone}</a> or use the form below.</p>
         </div>
       </section>
 

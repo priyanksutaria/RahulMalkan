@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { INTRO } from '../lib/intro';
 import { Arrow, EASE, FitText, Magnetic } from '../lib/motion';
 import CandleChart from './CandleChart';
+import RMMark from './RMMark';
 
 const EXAMS = [
   { label: 'CFA® Level I', sub: 'Full course, 7-day free trial', to: '/courses/cfa-level-1' },
@@ -118,7 +119,7 @@ function Sticker() {
           <textPath href="#st" textLength="348" lengthAdjust="spacing">{txt.toUpperCase()}</textPath>
         </text>
       </svg>
-      <span className="h text-[30px] tracking-[-.06em]">RM</span>
+      <RMMark tone="lime" className="w-[62px]" />
     </div>
   );
 }

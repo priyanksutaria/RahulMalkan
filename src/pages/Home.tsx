@@ -215,7 +215,7 @@ function AboutBlock() {
 const FAQ: [string, string][] = [
   ['Do you teach CFA®?', 'Yes. The CFA® Level I course comes in Pro (₹4,999) and Elite with a mentor (₹7,499), and there is a practice pack of MCQs and mocks (₹4,499), all plus GST. They run on RM Atom, our study platform, and start with a 7-day free trial. FRM® is coming soon.'],
   ['Can I check the teaching before I pay?', 'Yes. The FR, AFM, Advanced Accounting, FM and Foundation text books and compilers are free in the library, and lectures are on the YouTube channel.'],
-  ['How do I get recorded lectures?', 'On Google Drive or on a pendrive, with notes as PDF or printed copies. You pick the mode when you enrol, and the price changes with it.'],
+  ['How do I get recorded lectures?', 'On Google Drive, with notes as PDF copies or printed copies sent by courier. You pick the mode when you enrol, and the price changes with it. Your links and parcel tracking stay under My courses on this site.'],
   ['How long can I watch?', 'The CA Final FR course gives 1 year of access and 2 views per lecture. Advanced Accounting and FM & SM also come in 4-month versions. Each course page shows its validity.'],
   ['How do live batches work?', 'Classes run face to face at the Kandivali classroom and live online at the same time, so you can join from anywhere in India.'],
   ['Where do I ask doubts?', 'In the Telegram groups for CA Final and CA Inter, and in class if you are in a live batch.'],

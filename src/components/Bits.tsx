@@ -4,9 +4,10 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { type Course, COURSES, inr, priceLabel } from '../data/catalog';
 import { Arrow, EASE, Words } from '../lib/motion';
+import { CoursePoster } from './CoursePoster';
 
 /** Each exam owns one colour across the site: panels, covers, book jackets. */
-type Tone = { cls: string; sub: string; bg: string; fg: string; acc: string };
+export type Tone = { cls: string; sub: string; bg: string; fg: string; acc: string };
 const TONES: Record<string, Tone> = {
   CFA: { cls: 'bg-brand text-white', sub: 'text-white/70', bg: 'var(--color-brand)', fg: '#FFFFFF', acc: '#E1FF3C' },
   'CA Final': { cls: 'bg-ink text-white', sub: 'text-white/60', bg: '#0C0C10', fg: '#FFFFFF', acc: '#E1FF3C' },
@@ -40,8 +41,12 @@ function series(code: string) {
   return pts;
 }
 
-/** Poster-style cover: exam colour, code in display type, a rising line. */
-export function CourseCover({ c, className = '' }: { c: Course; className?: string }) {
+/**
+ * Poster-style cover: exam colour, code in display type, a rising line.
+ * Pass `poster` to get the 16:10 card poster with Prof. Malkan instead (same box).
+ */
+export function CourseCover({ c, className = '', poster = false }: { c: Course; className?: string; poster?: boolean }) {
+  if (poster) return <CoursePoster c={c} size="card" className={className} />;
   const t = tone(c.exam);
   const pts = series(c.code);
   const line = pts.map((p) => p.join(',')).join(' ');

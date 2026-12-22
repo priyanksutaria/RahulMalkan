@@ -1,0 +1,72 @@
+import { CheckIcon, CopyIcon, FilePdfIcon, GoogleDriveLogoIcon, LinkIcon, VideoCameraIcon, WarningCircleIcon } from '@phosphor-icons/react';
+import { type ReactNode, useState } from 'react';
+import type { AccessLink } from '../../lib/api';
+
+/** Pieces shared by the three My courses tabs. Same shape rules as the site: cards 20px, inputs 14px, actions pills. */
+
+export const INPUT = 'h-[52px] w-full rounded-[14px] bg-card px-4 text-[16px] text-ink ring-1 ring-line-2 outline-none transition-shadow placeholder:text-ink-3 hover:ring-ink-3 focus:ring-2 focus:ring-brand disabled:opacity-60';
+export const BAD = '!ring-2 !ring-[#B42318]';
+export const RED_BG = 'bg-[#FDECEA] text-[#8A1C12]';
+
+const valid = (iso?: string | null) => { if (!iso) return null; const d = new Date(iso); return Number.isNaN(d.getTime()) ? null : d; };
+
+/** "22 Dec 2026" */
+export const day = (iso?: string | null) => valid(iso)?.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) ?? '';
+/** "22 Dec, 3:40 pm" (year added when it is not this year) */
+export const stamp = (iso?: string | null) => {
+  const d = valid(iso);
+  if (!d) return '';
+  const y = d.getFullYear() !== new Date().getFullYear();
+  return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', ...(y ? { year: 'numeric' } : {}), hour: 'numeric', minute: '2-digit' });
+};
+export const isPast = (iso?: string | null) => { const d = valid(iso); return !!d && d.getTime() < Date.now(); };
+
+export function Sk({ className = '' }: { className?: string }) {
+  return <span className={`block animate-pulse rounded-[6px] bg-ink/[.08] ${className}`} />;
+}
+
+export function ErrorBox({ text, retry }: { text: string; retry?: () => void }) {
+  return (
+    <div role="alert" className={`flex flex-wrap items-center justify-between gap-3 rounded-[20px] px-5 py-4 text-[15px] ${RED_BG}`}>
+      <span className="flex items-start gap-2"><WarningCircleIcon size={19} weight="fill" className="mt-px shrink-0" />{text}</span>
+      {retry && <button type="button" onClick={retry} className="btn s ink">Try again</button>}
+    </div>
+  );
+}
+
+export function linkIcon(l: AccessLink) {
+  const s = `${l.label} ${l.url}`.toLowerCase();
+  if (s.includes('drive.google') || s.includes('drive')) return GoogleDriveLogoIcon;
+  if (s.includes('pdf') || s.includes('notes')) return FilePdfIcon;
+  if (/zoom|meet\.google|youtube|youtu\.be|class/.test(s)) return VideoCameraIcon;
+  return LinkIcon;
+}
+
+export function CopyText({ value, label, children }: { value: string; label: string; children?: ReactNode }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <button type="button" aria-label={`Copy ${label}`}
+      onClick={async () => {
+        try { await navigator.clipboard.writeText(value); } catch {
+          const t = document.createElement('textarea'); t.value = value; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+        }
+        setOk(true); setTimeout(() => setOk(false), 1600);
+      }}
+      className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition-colors ${ok ? 'bg-brand text-white' : 'bg-ink/[.06] text-ink-2 hover:bg-ink hover:text-white'}`}>
+      {ok ? <CheckIcon size={14} weight="bold" /> : <CopyIcon size={14} weight="bold" />}
+      <span aria-live="polite">{ok ? 'Copied' : children ?? 'Copy'}</span>
+    </button>
+  );
+}
+
+/** Small status label. Tones are text + tinted fill, all at AA contrast on card. */
+export function Pill({ tone = 'ink', children }: { tone?: 'brand' | 'hi' | 'ink' | 'muted' | 'red'; children: ReactNode }) {
+  const cls = {
+    brand: 'bg-brand text-white',
+    hi: 'bg-hi text-ink',
+    ink: 'bg-ink text-white',
+    muted: 'bg-ink/[.07] text-ink-2',
+    red: RED_BG,
+  }[tone];
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${cls}`}>{children}</span>;
+}

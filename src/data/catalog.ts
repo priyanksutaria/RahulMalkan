@@ -1,10 +1,12 @@
-// Every course, book and free file on the site. Prices and product links are
-// taken from the live WooCommerce store (rahulmalkan.com, read 2026-12-15).
-// Checkout still happens on the store: STORE is the only place to change if
-// the shop moves to a subdomain when this site takes over the main domain.
+// Every course, book and free file on the site. Prices were taken from the old
+// WooCommerce store (read 2026-12-15, per-mode prices 2026-12-22). Prices exclude GST;
+// the payable amount is price + 18% GST. Checkout runs on this site through
+// rahulmalkan-api, whose data/products.json (export with scripts/export-products.mjs)
+// holds the same figures and is what actually gets charged. Nothing links to the old site.
 
-export const STORE = 'https://rahulmalkan.com';
 export const RM_ATOM = 'https://rmatom.com';
+/** Free revision lectures: public YouTube playlists on Prof. Malkan's channel, played on the Free library page. */
+const yt = (list: string) => `https://www.youtube.com/playlist?list=${list}`;
 
 export const CONTACT = {
   phone: '+91 83690 95160',
@@ -55,7 +57,8 @@ export type Course = {
   hot?: boolean;
 };
 
-const p = (slug: string) => `${STORE}/courses/${slug}/`;
+/** Bought on this site: the course page opens the checkout. */
+const p = (_oldStoreSlug: string) => '#buy';
 
 const FR_UNITS: Unit[] = [
   { title: 'Framework and presentation', body: 'Conceptual framework, Ind AS 1, 8, 10 and 34. How the paper tests presentation, and where students drop easy marks.' },
@@ -96,7 +99,7 @@ const FND_UNITS: Unit[] = [
   { title: 'Partnership and companies', body: 'Partnership accounts end to end, and an introduction to company accounts.' },
 ];
 
-const VIDEO_MODES = ['Google Drive + PDF notes', 'Google Drive + printed notes', 'Pendrive + PDF notes', 'Pendrive + printed notes'];
+const VIDEO_MODES = ['Google Drive + PDF notes', 'Google Drive + printed notes']; // pendrive modes withdrawn 2026-12-22
 
 const CFA_UNITS: Unit[] = [
   { title: 'Ethics', body: 'Ethical and Professional Standards: the Code, the Standards and the case questions that test them.' },
@@ -116,72 +119,77 @@ export const COURSES: Course[] = [
     slug: 'ca-final-fr', code: 'CAF-FR', exam: 'CA Final', kind: 'video', subject: 'Financial Reporting',
     title: 'CA Final · Financial Reporting', hot: true,
     blurb: 'Ind AS, consolidation and financial instruments, taught the way the paper is set: concept, then the question, then the marks.',
-    price: [11440.68, 12711.86], buy: p('ca-final-fr-new-syllabus-full-course'),
+    price: [11440.68, 11864.41], buy: p('ca-final-fr-new-syllabus-full-course'),
     facts: [['Syllabus', 'New scheme'], ['Validity', '1 year'], ['Views', '2 per lecture'], ['Hours', '270']],
-    modes: VIDEO_MODES, units: FR_UNITS,
+    modes: VIDEO_MODES, modePrice: [11440.68, 11864.41], units: FR_UNITS,
   },
   {
     slug: 'ca-final-afm', code: 'CAF-AFM', exam: 'CA Final', kind: 'video', subject: 'Advanced Financial Management',
     title: 'CA Final · Advanced Financial Management', hot: true,
     blurb: 'Derivatives, forex, valuation and portfolio maths, with every formula tied to the kind of question it solves.',
-    price: [9500, 12000], buy: p('ca-final-afm-new-syllabus-full-course'),
-    facts: [['Syllabus', 'New scheme'], ['Format', 'Recorded']], modes: VIDEO_MODES, units: AFM_UNITS,
+    price: [9500, 10169.49], buy: p('ca-final-afm-new-syllabus-full-course'),
+    facts: [['Syllabus', 'New scheme'], ['Format', 'Recorded']], modes: VIDEO_MODES, modePrice: [9500, 10169.49], units: AFM_UNITS,
   },
   {
     slug: 'ca-final-fr-afm', code: 'FR+AFM', exam: 'CA Final', kind: 'video', subject: 'FR + AFM combo',
     title: 'CA Final · FR + AFM combo', off: '20% off',
     blurb: 'Both papers Prof. Malkan is known for, in one enrolment, for students taking Group 1 together.',
-    price: [16752.54, 19769.49], buy: p('ca-final-afm-fr-new-syllabus-full-course'),
-    facts: [['Syllabus', 'New scheme'], ['Format', 'Recorded']], modes: VIDEO_MODES, units: [...FR_UNITS.slice(0, 3), ...AFM_UNITS.slice(0, 3)],
+    price: [16752.54, 17627.12], buy: p('ca-final-afm-fr-new-syllabus-full-course'),
+    facts: [['Syllabus', 'New scheme'], ['Format', 'Recorded']], modes: VIDEO_MODES,
+    modePrice: [16752.54, 17627.12], modeMrp: [20940.68, 22033.9], units: [...FR_UNITS.slice(0, 3), ...AFM_UNITS.slice(0, 3)],
   },
   {
     slug: 'ca-inter-advanced-accounting', code: 'CAI-AA', exam: 'CA Inter', kind: 'video', subject: 'Advanced Accounting',
     title: 'CA Inter · G1 · Advanced Accounting', off: '30% off', hot: true,
     blurb: 'The full Advanced Accounting course: standards, company accounts, amalgamation and consolidation.',
-    price: [5634.75, 6524.58], buy: p('ca-inter-advanced-accounting'),
-    facts: [['Syllabus', 'New scheme'], ['Group', 'Group 1']], modes: VIDEO_MODES, units: AA_UNITS,
+    price: [5634.75, 5931.61], buy: p('ca-inter-advanced-accounting'),
+    facts: [['Syllabus', 'New scheme'], ['Group', 'Group 1']], modes: VIDEO_MODES,
+    modePrice: [5634.75, 5931.61], modeMrp: [8050, 8473.73], units: AA_UNITS,
   },
   {
     slug: 'ca-inter-advanced-accounting-4m', code: 'CAI-AA4', exam: 'CA Inter', kind: 'video', subject: 'Advanced Accounting',
     title: 'CA Inter · G1 · Advanced Accounting (4 months)',
     blurb: 'The same Advanced Accounting lectures with a 4-month validity, for students close to their attempt.',
     price: [4237.29], buy: p('ca-inter-gr-1-advanced-accounting-new-syllabus-full-course-4-months'),
-    facts: [['Syllabus', 'New scheme'], ['Validity', '4 months']], units: AA_UNITS,
+    facts: [['Syllabus', 'New scheme'], ['Validity', '4 months']], modes: ['Google Drive + PDF notes'], units: AA_UNITS,
   },
   {
     slug: 'ca-inter-fm-sm', code: 'CAI-FMSM', exam: 'CA Inter', kind: 'video', subject: 'FM & SM',
     title: 'CA Inter · G2 · FM & SM', off: '30% off',
     blurb: 'Financial Management and Strategic Management together, as the paper sets them.',
-    price: [5634.75, 6524.58], buy: p('ca-inter-fm-sm'),
-    facts: [['Syllabus', 'New scheme'], ['Group', 'Group 2']], modes: VIDEO_MODES, units: FMSM_UNITS,
+    price: [5634.75, 5931.61], buy: p('ca-inter-fm-sm'),
+    facts: [['Syllabus', 'New scheme'], ['Group', 'Group 2']], modes: VIDEO_MODES,
+    modePrice: [5634.75, 5931.61], modeMrp: [8050, 8473.73], units: FMSM_UNITS,
   },
   {
     slug: 'ca-inter-fm-sm-4m', code: 'CAI-FM4', exam: 'CA Inter', kind: 'video', subject: 'FM & SM',
     title: 'CA Inter · G2 · FM & SM (4 months)',
     blurb: 'The FM & SM course with a 4-month validity.',
     price: [4237.29], buy: p('ca-inter-g2-fm-sm-new-syllabus-full-course-4-months'),
-    facts: [['Syllabus', 'New scheme'], ['Validity', '4 months']], units: FMSM_UNITS,
+    facts: [['Syllabus', 'New scheme'], ['Validity', '4 months']], modes: ['Google Drive + PDF notes'], units: FMSM_UNITS,
   },
   {
     slug: 'ca-inter-combo', code: 'CAI-G1G2', exam: 'CA Inter', kind: 'video', subject: 'Both groups',
     title: 'CA Inter · Advanced Accounting + FM & SM', off: '20% off',
     blurb: 'Advanced Accounting from Group 1 and FM & SM from Group 2, in one enrolment.',
-    price: [12880, 14913.9], buy: p('ca-inter-g1-advanced-accounting-g2-fm-sm-full-course-new-syllabus'),
-    facts: [['Syllabus', 'New scheme'], ['Groups', '1 and 2']], modes: VIDEO_MODES, units: [...AA_UNITS, ...FMSM_UNITS],
+    price: [12880, 13557.97], buy: p('ca-inter-g1-advanced-accounting-g2-fm-sm-full-course-new-syllabus'),
+    facts: [['Syllabus', 'New scheme'], ['Groups', '1 and 2']], modes: VIDEO_MODES,
+    modePrice: [12880, 13557.97], modeMrp: [16100, 16947.46], units: [...AA_UNITS, ...FMSM_UNITS],
   },
   {
     slug: 'ca-inter-combo-4m', code: 'CAI-G1G24', exam: 'CA Inter', kind: 'video', subject: 'Both groups',
     title: 'CA Inter · AA + FM & SM (4 months)', off: '10% off',
     blurb: 'Both Inter subjects with a 4-month validity.',
     price: [7627.12], mrp: 8474.58, buy: p('ca-inter-g1-advanced-accounting-g2-fm-sm-full-course-new-syllabus-4-months'),
-    facts: [['Syllabus', 'New scheme'], ['Validity', '4 months']], units: [...AA_UNITS, ...FMSM_UNITS],
+    facts: [['Syllabus', 'New scheme'], ['Validity', '4 months']], modes: ['Google Drive + PDF notes'], units: [...AA_UNITS, ...FMSM_UNITS],
   },
   {
     slug: 'ca-foundation-accounting', code: 'CAF-ACC', exam: 'CA Foundation', kind: 'video', subject: 'Accounting',
     title: 'CA Foundation · Accounting', off: '30% off',
     blurb: 'The first paper of the CA journey, built so the basics never need relearning at Inter.',
-    price: [3855.34, 4745.17], buy: p('ca-foundation-accounting-new-syllabus-full-course'),
-    facts: [['Syllabus', 'New scheme'], ['Format', 'Recorded']], modes: VIDEO_MODES, units: FND_UNITS,
+    price: [3855.34, 4151.95], buy: p('ca-foundation-accounting-new-syllabus-full-course'),
+    facts: [['Syllabus', 'New scheme'], ['Format', 'Recorded']], modes: VIDEO_MODES,
+    modePrice: [3855.34, 4151.95], modeMrp: [5507.63, 5931.36], units: FND_UNITS,
   },
 
   // live batches
@@ -203,6 +211,12 @@ export const COURSES: Course[] = [
     blurb: 'Face to face in Kandivali, or live online.', price: [21186.44],
     buy: p('ca-inter-gr-ii-live-batch-face-to-face-live-online'), facts: [['Mode', 'Classroom + live online']], units: FMSM_UNITS,
   },
+  {
+    slug: 'live-ca-inter-both', code: 'LIVE-G1G2', exam: 'CA Inter', kind: 'live', subject: 'Both groups',
+    title: 'CA Inter · Both groups · Live batch', status: 'Enrolling', off: '10% off',
+    blurb: 'Group 1 and Group 2 together, face to face in Kandivali or live online.', price: [38135.59], mrp: 42372.88,
+    buy: p('ca-inter-gr-i-ii-live-batch-face-to-face-live-online'), facts: [['Mode', 'Classroom + live online'], ['Groups', '1 and 2']], units: [...AA_UNITS, ...FMSM_UNITS],
+  },
 
   // books
   { slug: 'fr-pocket-book', code: 'FR-PB', exam: 'CA Final', kind: 'book', subject: 'FR', title: 'FR Pocket Book', blurb: 'Every Ind AS on a page or two, for the last week before the paper.', price: [475], buy: p('fr-pocket-book') },
@@ -211,6 +225,17 @@ export const COURSES: Course[] = [
   { slug: 'aa-compiler', code: 'AA-CMP', exam: 'CA Inter', kind: 'book', subject: 'Adv. Accounting', title: 'Advanced Accounting Compiler 4.0', blurb: 'Questions from past papers, MTPs and RTPs, solved.', price: [857.14], buy: p('advanced-accounting-compiler-4-0') },
   { slug: 'as-pocket-book', code: 'AS-PB', exam: 'CA Inter', kind: 'book', subject: 'Accounting Standards', title: 'Accounting Standards Pocket Book', blurb: 'All the AS in the Inter syllabus, condensed.', price: [238], buy: p('accounting-standards-pocket-book-new-syllabus') },
   { slug: 'fnd-compiler', code: 'FND-CMP', exam: 'CA Foundation', kind: 'book', subject: 'Accounting', title: 'Foundation Accounting Compiler', blurb: 'Chapter-wise past-paper questions for Foundation Accounting.', price: [428.57], buy: p('ca-foundation-accounting-compiler') },
+
+  // CFA® recorded lectures, sold on this site. Price rises by attempt (from the user, 2026-12-22).
+  {
+    slug: 'cfa-level-1-lectures', code: 'CFA-REC', exam: 'CFA', kind: 'video', subject: 'CFA® Level I', title: 'CFA® Level I · Recorded lectures', hot: true,
+    blurb: 'Every Level I reading taught by Prof. Malkan on video, topic by topic, from Ethics to Portfolio Management. Pick the attempt you are sitting; the earlier you join, the lower the fee.',
+    price: [15999, 18999], buy: '#buy',
+    facts: [['Format', 'Recorded'], ['Topics', 'All 10'], ['Attempts', 'Feb, May, Aug, Nov 2027'], ['Access', 'Till your attempt']],
+    modes: ['Feb 2027 attempt', 'May 2027 attempt', 'Aug 2027 attempt', 'Nov 2027 attempt'], modePrice: [15999, 16999, 17999, 18999],
+    modeNote: ['Lowest fee: join now for the February window.', 'For the May window.', 'For the August window.', 'For the November window.'],
+    units: CFA_UNITS,
+  },
 
   // CFA®, sold on RM Atom, our study platform (prices read from its live catalog, 2026-12-15)
   {
@@ -241,7 +266,11 @@ export const COURSES: Course[] = [
 
 export const bySlug = (slug?: string) => COURSES.find((c) => c.slug === slug);
 
-export const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
+export const inr = (n: number) => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+export const GST = 0.18;
+export const withGst = (n: number) => Math.round(n * (1 + GST));
+/** Paid on this site through Razorpay (the API's products.json is exported with the same rule). */
+export const sellsHere = (c: Course) => !!c.price && !c.buy.startsWith('https://rmatom.com') && c.status !== 'Free' && c.status !== 'Coming soon';
 
 export const priceLabel = (c: Course) => {
   if (c.status === 'Free') return 'Free';
@@ -252,27 +281,32 @@ export const priceLabel = (c: Course) => {
 
 export type FreeFile = { exam: 'CA Foundation' | 'CA Inter' | 'CA Final' | 'All'; type: 'Text book' | 'Compiler' | 'Revision' | 'Group'; title: string; href: string };
 
-const up = (path: string) => `${STORE}/wp-content/uploads/${path}`;
+// Free PDFs live on Cloudflare R2. This becomes files.rahulmalkan.com once that domain is on Cloudflare.
+const FILES = 'https://files.rmatom.com/rahulmalkan/free';
+const up = (folder: 'final' | 'inter' | 'foundation', name: string) => `${FILES}/${folder}/${name}`;
 
 export const FREE: FreeFile[] = [
-  { exam: 'CA Final', type: 'Text book', title: 'FR Text Book 1', href: up('2026/08/FR-Book-1.pdf') },
-  { exam: 'CA Final', type: 'Text book', title: 'FR Text Book 2', href: up('2026/08/FR-Book-2.pdf') },
-  { exam: 'CA Final', type: 'Compiler', title: 'FR Compiler 4.0 · Vol I', href: up('2026/03/FR-VOLUME-I.pdf') },
-  { exam: 'CA Final', type: 'Compiler', title: 'FR Compiler 4.0 · Vol II', href: up('2026/03/FR-VOLUME-II.pdf') },
-  { exam: 'CA Final', type: 'Compiler', title: 'FR Compiler 4.0 · Vol III', href: up('2026/03/FR-VOLUME-III.pdf') },
-  { exam: 'CA Final', type: 'Compiler', title: 'FR Compiler 4.0 · Vol IV', href: up('2026/03/FR-VOLUME-IV.pdf') },
-  { exam: 'CA Final', type: 'Text book', title: 'AFM Text Book', href: up('2024/08/AFM-Text-book.pdf') },
-  { exam: 'CA Final', type: 'Compiler', title: 'AFM Compiler 7.0 · Vol I', href: up('2024/10/CA-FINAL-AFM-COMPILER-7.0-VOLIME-I.pdf') },
-  { exam: 'CA Final', type: 'Compiler', title: 'AFM Compiler 7.0 · Vol II', href: up('2024/10/CA-FINAL-AFM-COMPILER-7.0-VOLIME-II.pdf') },
-  { exam: 'CA Inter', type: 'Text book', title: 'Advanced Accounting Text Book', href: up('2026/06/CA-Inter-Advanced-accounting.pdf') },
-  { exam: 'CA Inter', type: 'Compiler', title: 'Advanced Accounting Compiler 5.0 · Vol I', href: up('2026/12/Advancec-Accounting-compiler-5.0-Volume-I.pdf') },
-  { exam: 'CA Inter', type: 'Compiler', title: 'Advanced Accounting Compiler 5.0 · Vol II', href: up('2026/12/Advancec-Accounting-compiler-5.0-Volume-II.pdf') },
-  { exam: 'CA Inter', type: 'Revision', title: 'Advanced Accounting Sprint Series', href: up('2026/06/Advanced-Accounting-Sprint-Series.pdf') },
-  { exam: 'CA Inter', type: 'Text book', title: 'FM Text Book', href: up('2024/08/FM-Text-Book.pdf') },
-  { exam: 'CA Inter', type: 'Compiler', title: 'FM Compiler 4.0', href: up('2026/11/CA-INTER-FM-COMPILER-4.0.pdf') },
-  { exam: 'CA Foundation', type: 'Text book', title: 'Accounts Text Book', href: up('2024/08/Accounts-Text-Book.pdf') },
-  { exam: 'CA Foundation', type: 'Compiler', title: 'Accounts Compiler 2.0', href: up('2024/08/CA-FOUNDATION-ACCOUNTING-COMPILER-2.0-JUNE-24-PAPER-UPDATED.pdf') },
-  { exam: 'All', type: 'Revision', title: 'CA free revision lectures', href: `${STORE}/free-revision-lectures/` },
+  { exam: 'CA Final', type: 'Text book', title: 'FR Text Book 1', href: up('final', 'FR-Book-1.pdf') },
+  { exam: 'CA Final', type: 'Text book', title: 'FR Text Book 2', href: up('final', 'FR-Book-2.pdf') },
+  { exam: 'CA Final', type: 'Compiler', title: 'FR Compiler 4.0 · Vol I', href: up('final', 'FR-VOLUME-I.pdf') },
+  { exam: 'CA Final', type: 'Compiler', title: 'FR Compiler 4.0 · Vol II', href: up('final', 'FR-VOLUME-II.pdf') },
+  { exam: 'CA Final', type: 'Compiler', title: 'FR Compiler 4.0 · Vol III', href: up('final', 'FR-VOLUME-III.pdf') },
+  { exam: 'CA Final', type: 'Compiler', title: 'FR Compiler 4.0 · Vol IV', href: up('final', 'FR-VOLUME-IV.pdf') },
+  { exam: 'CA Final', type: 'Text book', title: 'AFM Text Book', href: up('final', 'AFM-Text-book.pdf') },
+  { exam: 'CA Final', type: 'Compiler', title: 'AFM Compiler 7.0 · Vol I', href: up('final', 'CA-FINAL-AFM-COMPILER-7.0-VOLIME-I.pdf') },
+  { exam: 'CA Final', type: 'Compiler', title: 'AFM Compiler 7.0 · Vol II', href: up('final', 'CA-FINAL-AFM-COMPILER-7.0-VOLIME-II.pdf') },
+  { exam: 'CA Inter', type: 'Text book', title: 'Advanced Accounting Text Book', href: up('inter', 'CA-Inter-Advanced-accounting.pdf') },
+  { exam: 'CA Inter', type: 'Compiler', title: 'Advanced Accounting Compiler 5.0 · Vol I', href: up('inter', 'Advancec-Accounting-compiler-5.0-Volume-I.pdf') },
+  { exam: 'CA Inter', type: 'Compiler', title: 'Advanced Accounting Compiler 5.0 · Vol II', href: up('inter', 'Advancec-Accounting-compiler-5.0-Volume-II.pdf') },
+  { exam: 'CA Inter', type: 'Revision', title: 'Advanced Accounting Sprint Series', href: up('inter', 'Advanced-Accounting-Sprint-Series.pdf') },
+  { exam: 'CA Inter', type: 'Text book', title: 'FM Text Book', href: up('inter', 'FM-Text-Book.pdf') },
+  { exam: 'CA Inter', type: 'Compiler', title: 'FM Compiler 4.0', href: up('inter', 'CA-INTER-FM-COMPILER-4.0.pdf') },
+  { exam: 'CA Foundation', type: 'Text book', title: 'Accounts Text Book', href: up('foundation', 'Accounts-Text-Book.pdf') },
+  { exam: 'CA Foundation', type: 'Compiler', title: 'Accounts Compiler 2.0', href: up('foundation', 'CA-FOUNDATION-ACCOUNTING-COMPILER-2.0-JUNE-24-PAPER-UPDATED.pdf') },
+  { exam: 'CA Final', type: 'Revision', title: 'FR Ind AS revision series', href: yt('PLrM06cfWfK6YDQf_RYl-DwgHGNcwaI9pL') },
+  { exam: 'CA Final', type: 'Revision', title: 'AFM pocket book revision series', href: yt('PLrM06cfWfK6atfL3IPzNrmBUb0lNKK8Il') },
+  { exam: 'CA Inter', type: 'Revision', title: 'Advanced Accounting revision series', href: yt('PLrM06cfWfK6aXB2JTWxammRRTBXdDAzrq') },
+  { exam: 'CA Inter', type: 'Revision', title: 'CA Inter sprint series', href: yt('PLrM06cfWfK6ac5yQATW-2-Ydni1jOp1QK') },
   ...TELEGRAM.map((t) => ({ exam: 'All' as const, type: 'Group' as const, title: `Telegram · ${t.label}`, href: t.href })),
 ];
 
