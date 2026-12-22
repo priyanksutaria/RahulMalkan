@@ -6,6 +6,7 @@ import { fileSize, getFreeFiles } from '../lib/api';
 import { SOCIAL } from '../data/catalog';
 import { Arrow, ArrowUR, Reveal, Words } from '../lib/motion';
 import FreeHero from '../components/free/FreeHero';
+import DriveCabinet from '../components/free/DriveCabinet';
 import Bay from '../components/free/Shelf';
 import { FileList, Tickets } from '../components/free/Loose';
 import { EXTRAS, FALLBACK, type Item, isPdf, knownBytes, knownSize } from '../components/free/data';
@@ -57,6 +58,8 @@ export default function Free() {
   return (
     <>
       <FreeHero files={files} onBrowse={browse} />
+
+      <DriveCabinet />
 
       <section id="library" className="fl-dark scroll-mt-6 bg-brand-dk pb-[clamp(72px,9vw,128px)] pt-[clamp(40px,6vw,88px)] text-paper">
         <div className="wrap flex flex-col gap-12">

@@ -240,4 +240,87 @@ body {
   background: transparent; color: rgb(242 242 238 / .8); font: 700 15px var(--font-sans); transition: background .2s, color .2s;
 }
 .fl-seg button[aria-pressed="true"] { background: var(--color-hi); color: var(--color-ink); }
+
+/* the Drive filing cabinet: steel petrol body, one drawer per exam.
+   --pull is how far a drawer slides out; folders stand inside at --z. */
+.fl-drive { background: linear-gradient(to bottom, var(--color-brand-dk), #062F38 70%, var(--color-brand-dk)); }
+.fl-drive :focus-visible { outline-color: var(--color-hi); }
+.fl-cab-scene { perspective: 1500px; perspective-origin: 35% -20%; }
+.fl-cab {
+  --dh: 62px; --gap: 9px; --cd: 190px; --pull: 118px;
+  position: relative; display: flex; flex-direction: column; padding: calc(14px - var(--gap) / 2) 14px;
+  transform: rotateX(-11deg) rotateY(-13deg);
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(#106273, #0C5463);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), inset 0 -3px 0 rgb(0 0 0 / .22);
+}
+@media (max-width: 639px) { .fl-cab { --dh: 52px; --gap: 7px; --cd: 150px; --pull: 92px; padding: calc(11px - var(--gap) / 2) 11px; transform: rotateX(-9deg) rotateY(-7deg); } }
+.fl-cab-top { width: 100%; height: var(--cd); top: auto; bottom: 100%; transform-origin: 50% 100%; transform: rotateX(90deg); border-radius: 6px 6px 0 0; background: linear-gradient(to top, #1A7688, #0E5A69); }
+.fl-cab-side { height: 100%; width: var(--cd); background: linear-gradient(to right, #0A4755, #083C47); }
+.fl-cab-r { left: 100%; transform-origin: 0 50%; transform: rotateY(90deg); }
+.fl-cab-l { left: auto; right: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.fl-cab-shadow {
+  position: absolute; left: 4%; right: 4%; bottom: 4px; height: 46px; z-index: -1;
+  background: radial-gradient(closest-side, rgb(1 10 13 / .75), transparent); filter: blur(4px);
+}
+
+/* slots touch (no gap), lifted off the cabinet face so they always win the pointer */
+.fl-slot { position: relative; display: block; height: calc(var(--dh) + var(--gap)); outline: none; cursor: pointer; transform: translateZ(2px); }
+/* only the still slots take the pointer: a drawer that slides out over the one
+   below never steals it, so every drawer is reachable from any direction */
+.fl-cab .fl-face, .fl-drawer, .fl-drawer * { pointer-events: none; }
+.fl-drawer { position: absolute; inset: calc(var(--gap) / 2) 0; transform: translateZ(0); transition: transform .8s var(--ease-out-expo); }
+.fl-slot[data-open] .fl-drawer, .fl-slot:focus-visible .fl-drawer { transform: translateZ(var(--pull)); }
+@media (hover: hover) { .fl-slot:hover .fl-drawer { transform: translateZ(var(--pull)); } }
+
+.fl-dr-front {
+  position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 10px;
+  border-radius: 4px; background: #13697B; color: var(--color-paper);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -2px 0 rgb(0 0 0 / .28);
+  transition: background .35s, color .35s;
+}
+.fl-dr-card {
+  display: grid; place-items: center; height: 72%; min-width: 96px; padding: 0 12px; border-radius: 3px;
+  background: var(--color-card); color: var(--color-ink); line-height: 1;
+  box-shadow: 0 0 0 3px rgb(12 12 16 / .28), inset 0 -2px 0 rgb(12 12 16 / .08);
+}
+.fl-dr-card .d { font-size: 25px; letter-spacing: -.03em; line-height: .9; white-space: nowrap; }
+.fl-dr-meta { color: rgb(242 242 238 / .62); transition: color .35s; }
+.fl-dr-handle {
+  margin-left: auto; width: 74px; height: 12px; border-radius: 99px; background: rgb(242 242 238 / .82);
+  box-shadow: 0 4px 6px -2px rgb(1 10 13 / .6), inset 0 -2px 0 rgb(12 12 16 / .18); transition: background .35s;
+}
+@media (max-width: 639px) {
+  .fl-dr-card { min-width: 78px; padding: 0 9px; } .fl-dr-card .d { font-size: 20px; }
+  .fl-dr-handle { width: 52px; height: 10px; }
+}
+.fl-slot[data-open] .fl-dr-front, .fl-slot:focus-visible .fl-dr-front { background: var(--color-hi); color: var(--color-ink); }
+.fl-slot[data-open] .fl-dr-meta, .fl-slot:focus-visible .fl-dr-meta { color: rgb(12 12 16 / .7); }
+.fl-slot[data-open] .fl-dr-handle, .fl-slot:focus-visible .fl-dr-handle { background: var(--color-ink); }
+@media (hover: hover) {
+  .fl-slot:hover .fl-dr-front { background: var(--color-hi); color: var(--color-ink); }
+  .fl-slot:hover .fl-dr-meta { color: rgb(12 12 16 / .7); }
+  .fl-slot:hover .fl-dr-handle { background: var(--color-ink); }
+}
+
+/* the drawer box behind the front: walls, floor, hanging folders */
+.fl-dr-wall, .fl-dr-floor { position: absolute; }
+.fl-dr-wall { top: 4px; height: calc(100% - 4px); width: var(--pull); background: #0A4553; }
+.fl-dr-l { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }
+.fl-dr-r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.fl-dr-floor { left: 0; right: 0; top: 100%; height: var(--pull); transform-origin: 50% 0; transform: rotateX(-90deg); background: #062A33; }
+.fl-folder {
+  position: absolute; left: 3%; right: 3%; bottom: 3px; height: calc(100% - 12px);
+  transform: translateZ(var(--z)); border-radius: 2px 2px 0 0;
+  background: linear-gradient(#E7E7E1, #D6D6CE); box-shadow: inset 0 2px 0 rgb(255 255 255 / .6);
+  opacity: 0; transition: opacity .25s;
+}
+.fl-slot[data-open] .fl-folder, .fl-slot:focus-visible .fl-folder { opacity: 1; transition-delay: .12s; }
+@media (hover: hover) { .fl-slot:hover .fl-folder { opacity: 1; transition-delay: .12s; } }
+.fl-tab {
+  position: absolute; bottom: 100%; left: var(--x); max-width: 36%; padding: 5px 10px 4px; border-radius: 5px 5px 0 0;
+  background: var(--color-paper); color: var(--color-ink); font-size: 10.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fl-folder:first-of-type .fl-tab { background: var(--color-hi); }
+@media (prefers-reduced-motion: reduce) { .fl-drawer { transition-duration: .01s; } }
 /* end free library */

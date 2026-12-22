@@ -78,3 +78,20 @@ export function bookTone(f: Item): Tone {
 
 /** Ink or white text on a colour band. */
 export const onBand = (c: string) => ([LIME, MUSTARD, PAPER, '#FBFBF8'].includes(c) ? INK : '#FFFFFF');
+
+/* The public "RM's ATOM" Google Drive: one folder per exam, each split by level.
+   Folder ids read from the shared folder on 2026-12-22. The drawer opens the exam
+   folder; the tabs are what is inside, for show. New sub-folders added on Drive
+   appear there anyway, only the tabs here would need a touch. */
+export const DRIVE_HREF = 'https://drive.google.com/drive/folders/1g-I1ZOfOjjTBnXdCiAxqJBsb16nS5f-_';
+export const driveFolder = (id: string) => `https://drive.google.com/drive/folders/${id}`;
+export type DriveDrawer = { code: string; name: string; reg?: boolean; id: string; tabs: string[] };
+export const DRIVE: DriveDrawer[] = [
+  { code: 'CFA', name: 'CFA', reg: true, id: '13ZQC_ER9mCuwUtz-VQAzvtQAJVYzpDjG', tabs: ['Level I', 'Level II', 'Level III'] },
+  { code: 'CA', name: 'CA', id: '1RH-a3liQai2QVhny_yPeLCp3jtdf8s17', tabs: ['CA Final', 'CA Inter', 'CA Foundation'] },
+  { code: 'FRM', name: 'FRM', id: '1JX2hcpIhm7ptst3kBEMacdJkfCdu92Y0', tabs: ['Part 1', 'Part 2'] },
+  { code: 'ACCA', name: 'ACCA', id: '1jZVGndjbYWAHt5bPCbbwUfwDOs14gXNs', tabs: ['Knowledge', 'Skill', 'Professional'] },
+  { code: 'US CMA', name: 'US CMA', id: '1VDHlnRUQmxjp1MS7V28rJz1bG6NXSlOC', tabs: ['Part 1', 'Part 2'] },
+  { code: 'CAIA', name: 'CAIA', id: '1HiXO5936eEB95TAsk1rw6NPyIP_Z2L2C', tabs: ['2026 notes'] },
+  { code: 'NISM', name: 'NISM', id: '1lvY57RpRWf8Yc3cc1TCnyH5IopMDtcvC', tabs: ['Video lectures', 'Chapter MCQs', 'Study material'] },
+];
