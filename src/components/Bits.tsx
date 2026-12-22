@@ -73,7 +73,7 @@ export function kindLabel(c: Course) {
 export function CourseCard({ c }: { c: Course }) {
   return (
     <Link to={`/courses/${c.slug}`} className="group flex h-full flex-col gap-2 rounded-[20px] bg-card p-2 no-underline ring-1 ring-line transition-[transform,box-shadow] duration-500 [transition-timing-function:var(--ease-out-expo)] hover:-translate-y-1.5 hover:shadow-[0_30px_50px_-30px_rgba(12,12,16,.45)]">
-      <div className="overflow-hidden rounded-[14px]"><div className="transition-transform duration-700 [transition-timing-function:var(--ease-out-expo)] group-hover:scale-[1.06]"><CourseCover c={c} /></div></div>
+      <div className="overflow-hidden rounded-[14px]"><div className="transition-transform duration-700 [transition-timing-function:var(--ease-out-expo)] group-hover:scale-[1.06]"><CourseCover c={c} poster /></div></div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="tag">{kindLabel(c)}</span>

@@ -122,7 +122,7 @@ function CourseIndex() {
                 style={{ x: sx, y: sy, translateX: '-50%', translateY: '-112%' }}
                 initial={{ opacity: 0, scale: 0.7, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -4 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.4, ease: EASE }}
               >
-                <CourseCover key={hover.slug} c={hover} />
+                <CourseCover key={hover.slug} c={hover} poster />
               </motion.div>
             )}
           </AnimatePresence>
