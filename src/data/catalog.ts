@@ -20,7 +20,7 @@ export const CONTACT = {
 
 export const SOCIAL = {
   youtube: 'https://www.youtube.com/c/RahulMalkan',
-  instagram: 'https://www.instagram.com/rahul_malkan_jhakkassrm/',
+  instagram: 'https://www.instagram.com/prof_rahul_malkan/',
   facebook: 'https://www.facebook.com/p/Rahul-Malkan-100063725383842/',
 };
 
