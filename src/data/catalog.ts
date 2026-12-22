@@ -12,7 +12,7 @@ export const CONTACT = {
   phone: '+91 83690 95160',
   tel: 'tel:+918369095160',
   whatsapp: 'https://wa.me/918369095160',
-  email: 'contact@rahulmalkan.com',
+  email: 'malkanrahul79@gmail.com',
   address: '215, Ghanshyam Enclave, New Link Road, opp. Lalji Pada Police Chowki, Kandivali (W), Mumbai 400067',
   hours: 'Monday to Friday, 10am to 6pm',
   maps: 'https://maps.google.com/?q=Ghanshyam+Enclave+Kandivali+West+Mumbai+400067',
