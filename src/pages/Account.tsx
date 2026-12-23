@@ -32,12 +32,6 @@ export default function Account() {
   const seq = useRef(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  useEffect(() => {
-    const t = document.title;
-    document.title = 'My courses · Prof. Rahul Malkan';
-    return () => { document.title = t; };
-  }, []);
-
   const load = useCallback(() => {
     const id = ++seq.current;
     setLoading(true); setErr(null);

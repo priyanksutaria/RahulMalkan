@@ -1,17 +1,18 @@
-import { EyeIcon, EyeSlashIcon, FilePdfIcon, LinkSimpleIcon, LockSimpleIcon, ReceiptIcon, SignOutIcon } from '@phosphor-icons/react';
+import { ChalkboardTeacherIcon, EyeIcon, EyeSlashIcon, FilePdfIcon, LinkSimpleIcon, LockSimpleIcon, ReceiptIcon, SignOutIcon } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { adminLogin, adminToken } from '../lib/api';
 import { EASE } from '../lib/motion';
 import Files from './admin/Files';
+import LiveBatches from './admin/LiveBatches';
 import Orders from './admin/Orders';
 import Products from './admin/Products';
 import { AuthCtx, ErrorBox, Spin } from './admin/ui';
 
-type Tab = 'orders' | 'products' | 'files';
+type Tab = 'orders' | 'batches' | 'products' | 'files';
 const TAB_KEY = 'rm-admin-tab';
 
-/** Private admin panel at /admin: orders (access and shipments), product access templates, free library. Not linked anywhere and kept out of search. */
+/** Private admin panel at /admin: orders (access and shipments), live batches, product access templates, free library. Not linked anywhere and kept out of search. */
 export default function Admin() {
   const [token, setToken] = useState<string | null>(() => adminToken.get());
   const [why, setWhy] = useState<string | null>(null);
@@ -79,10 +80,11 @@ function Login({ note, onIn }: { note: string | null; onIn: (t: string) => void 
 }
 
 function Panel({ onLogout }: { onLogout: () => void }) {
-  const [tab, setTab] = useState<Tab>(() => { const t = sessionStorage.getItem(TAB_KEY); return t === 'files' || t === 'products' ? t : 'orders'; });
+  const [tab, setTab] = useState<Tab>(() => { const t = sessionStorage.getItem(TAB_KEY); return t === 'files' || t === 'products' || t === 'batches' ? t : 'orders'; });
   useEffect(() => { try { sessionStorage.setItem(TAB_KEY, tab); } catch { /* ignore */ } }, [tab]);
   const tabs: { id: Tab; label: string; icon: typeof ReceiptIcon }[] = [
     { id: 'orders', label: 'Orders', icon: ReceiptIcon },
+    { id: 'batches', label: 'Live batches', icon: ChalkboardTeacherIcon },
     { id: 'products', label: 'Products', icon: LinkSimpleIcon },
     { id: 'files', label: 'Free files', icon: FilePdfIcon },
   ];
@@ -110,7 +112,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
       </header>
       <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-8 lg:px-8">
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-          {tab === 'orders' ? <Orders /> : tab === 'products' ? <Products /> : <Files />}
+          {tab === 'orders' ? <Orders /> : tab === 'batches' ? <LiveBatches /> : tab === 'products' ? <Products /> : <Files />}
         </div>
       </div>
     </div>

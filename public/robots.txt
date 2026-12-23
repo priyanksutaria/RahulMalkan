@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /signin
+
+Sitemap: https://rahulmalkan.com/sitemap.xml

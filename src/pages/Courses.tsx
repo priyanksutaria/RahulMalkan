@@ -1,7 +1,7 @@
 import { CaretDownIcon, CaretUpIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { CourseCard, PageHero, kindLabel } from '../components/Bits';
 import { COURSES, type Course, inr, priceLabel } from '../data/catalog';
 import { Arrow, EASE } from '../lib/motion';
@@ -39,6 +39,8 @@ export default function Courses() {
     </button>
   );
 
+  if (kind === 'live') return <Navigate to="/live" replace />;
+
   return (
     <>
       <PageHero title="Find your" accent="course." side={<ExamBars />}>
@@ -53,7 +55,10 @@ export default function Courses() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
-                {KIND_OPTS.map(([k, l]) => <button key={k} className="chip shrink-0 !min-h-[40px]" aria-pressed={kind === k} onClick={() => set('kind', k, 'all')}>{l}</button>)}
+                {KIND_OPTS.map(([k, l]) => k === 'live'
+                  // Live batches are listed on their own page, with start dates from the admin panel.
+                  ? <Link key={k} to="/live" className="chip shrink-0 !min-h-[40px] no-underline">{l}</Link>
+                  : <button key={k} className="chip shrink-0 !min-h-[40px]" aria-pressed={kind === k} onClick={() => set('kind', k, 'all')}>{l}</button>)}
               </div>
               <div className="ml-auto flex items-center gap-2">
                 <label className="relative">

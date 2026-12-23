@@ -48,8 +48,8 @@ export default function ExamPan() {
 
   const cfa = pick('cfa-level-1', 'cfa-level-1-practice', 'nism', 'frm');
   const fin = pick('ca-final-fr', 'ca-final-afm', 'ca-final-fr-afm');
-  const inter = pick('ca-inter-advanced-accounting', 'ca-inter-fm-sm', 'ca-inter-combo', 'live-ca-inter-g1', 'live-ca-inter-g2');
-  const fnd = pick('ca-foundation-accounting', 'live-ca-foundation');
+  const inter = pick('ca-inter-advanced-accounting', 'ca-inter-fm-sm', 'ca-inter-combo');
+  const fnd = pick('ca-foundation-accounting');
   const pdfs = FREE.filter((f) => f.href.toLowerCase().endsWith('.pdf'));
 
   return (
@@ -106,7 +106,7 @@ export default function ExamPan() {
             <span className="mono text-ink-3">Free library</span>
             <h3 className="d mt-4 text-[clamp(56px,6.6vw,108px)]"><span className="text-brand">{pdfs.length}</span> free PDFs</h3>
             <p className="mt-5 max-w-[34ch] text-[18px] leading-relaxed text-ink-2">The text books and compilers the courses use. No sign-up.</p>
-            <Link to="/free" className="btn ink mt-auto w-fit">Get free notes <ArrowRightIcon size={16} weight="bold" className="arr" /></Link>
+            <Link to="/free-material" className="btn ink mt-auto w-fit">Get free notes <ArrowRightIcon size={16} weight="bold" className="arr" /></Link>
           </div>
           <div data-par className="pointer-events-none absolute bottom-[-30px] right-[6%] hidden h-[300px] w-[330px] lg:block" aria-hidden="true">
             {['FR', 'AFM', 'AA'].map((t, i) => (

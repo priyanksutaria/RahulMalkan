@@ -11,7 +11,7 @@ import RMMark from './RMMark';
 const LINKS = [
   { to: '/courses', label: 'Courses' },
   { to: '/live', label: 'Live batches' },
-  { to: '/free', label: 'Free library' },
+  { to: '/free-material', label: 'Free library' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];

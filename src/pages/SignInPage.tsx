@@ -1,6 +1,5 @@
 import { BooksIcon, PackageIcon, ReceiptIcon } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import SignIn from '../components/SignIn';
 import { safeNext, useAuth } from '../lib/auth';
@@ -18,12 +17,6 @@ export default function SignInPage() {
   const reduce = useReducedMotion();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-
-  useEffect(() => {
-    const t = document.title;
-    document.title = 'Sign in · Prof. Rahul Malkan';
-    return () => { document.title = t; };
-  }, []);
 
   if (auth.status === 'in') return <Navigate to={next} replace />;
 

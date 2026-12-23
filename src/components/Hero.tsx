@@ -56,7 +56,7 @@ export default function Hero() {
             </motion.p>
             <motion.div className="flex flex-wrap gap-3" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: D + 0.5, duration: 1, ease: EASE }}>
               <Magnetic><Link className="btn light md:!min-h-[60px] md:!px-8 md:!text-[17px]" to="/courses">Explore courses <Arrow /></Link></Magnetic>
-              <Link className="btn ghost-w md:!min-h-[60px] md:!px-8 md:!text-[17px]" to="/free">Get free notes</Link>
+              <Link className="btn ghost-w md:!min-h-[60px] md:!px-8 md:!text-[17px]" to="/free-material">Get free notes</Link>
             </motion.div>
           </div>
 

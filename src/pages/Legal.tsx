@@ -210,9 +210,6 @@ function LegalView({ doc }: { doc: LegalDoc }) {
 export default function Legal() {
   const { slug } = useParams();
   const doc = legalBySlug(slug);
-  useEffect(() => {
-    if (doc) document.title = `${doc.title} · Prof. Rahul Malkan`;
-  }, [doc]);
   if (!doc) return <NotFound />;
   return <LegalView key={doc.slug} doc={doc} />;
 }

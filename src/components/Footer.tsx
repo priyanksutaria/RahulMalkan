@@ -39,7 +39,7 @@ export default function Footer() {
             </div>
           </div>
           <FootCol title="Learn" links={[['CFA® Level I', '/courses/cfa-level-1'], ['CA Final', '/courses?exam=CA%20Final'], ['CA Inter', '/courses?exam=CA%20Inter'], ['CA Foundation', '/courses?exam=CA%20Foundation'], ['Books', '/courses?kind=book'], ['RM Atom', RM_ATOM]]} />
-          <FootCol title="Free" links={[['Free library', '/free'], ...TELEGRAM.map((t) => [t.label, t.href] as [string, string]), ['YouTube', SOCIAL.youtube]]} />
+          <FootCol title="Free" links={[['Free library', '/free-material'], ...TELEGRAM.map((t) => [t.label, t.href] as [string, string]), ['YouTube', SOCIAL.youtube]]} />
           <FootCol title="Company" links={[['About', '/about'], ['Live batches', '/live'], ['Contact', '/contact'], ['Refund policy', '/legal/refunds']]} />
           <div className="flex flex-col gap-3">
             <div className="mono text-white/60">Visit</div>

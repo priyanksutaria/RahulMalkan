@@ -86,7 +86,7 @@ export default function CourseDetail() {
                     : <Link className="btn w-full !min-h-[58px] !text-[17px]" to={`${c.buy}?topic=${encodeURIComponent(c.title)}`}>{cta} <Arrow /></Link>}
                 </Magnetic>
                 {cfa && <p className="-mt-1 text-center text-[14px] text-ink-3">Starts with a 7-day free trial on RM Atom, our study platform. No card needed.</p>}
-                {notes.length > 0 && <Link className="btn ghost w-full" to="/free">Get free notes</Link>}
+                {notes.length > 0 && <Link className="btn ghost w-full" to="/free-material">Get free notes</Link>}
                 <p className="text-[14px] leading-relaxed text-ink-3">Questions first? Call <a className="ul font-bold text-ink" href={CONTACT.tel}>{CONTACT.phone}</a> or <a className="ul font-bold text-ink" href={CONTACT.whatsapp} target="_blank" rel="noopener">WhatsApp us</a>.</p>
               </div>
             </div>

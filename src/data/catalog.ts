@@ -192,31 +192,7 @@ export const COURSES: Course[] = [
     modePrice: [3855.34, 4151.95], modeMrp: [5507.63, 5931.36], units: FND_UNITS,
   },
 
-  // live batches
-  {
-    slug: 'live-ca-foundation', code: 'LIVE-FND', exam: 'CA Foundation', kind: 'live', subject: 'Accounting',
-    title: 'CA Foundation · Live batch', status: 'Enrolling',
-    blurb: 'Face to face in Kandivali, or live online. Ask questions in class.', price: [16949.15],
-    buy: p('ca-final-fr-live-batch-face-to-face-live-online-2'), facts: [['Mode', 'Classroom + live online']], units: FND_UNITS,
-  },
-  {
-    slug: 'live-ca-inter-g1', code: 'LIVE-G1', exam: 'CA Inter', kind: 'live', subject: 'Group 1',
-    title: 'CA Inter · Group 1 · Live batch', status: 'Enrolling', hot: true,
-    blurb: 'Face to face in Kandivali, or live online.', price: [21186.44],
-    buy: p('ca-inter-live-batch-face-to-face-live-online'), facts: [['Mode', 'Classroom + live online']], units: AA_UNITS,
-  },
-  {
-    slug: 'live-ca-inter-g2', code: 'LIVE-G2', exam: 'CA Inter', kind: 'live', subject: 'Group 2',
-    title: 'CA Inter · Group 2 · Live batch', status: 'Enrolling',
-    blurb: 'Face to face in Kandivali, or live online.', price: [21186.44],
-    buy: p('ca-inter-gr-ii-live-batch-face-to-face-live-online'), facts: [['Mode', 'Classroom + live online']], units: FMSM_UNITS,
-  },
-  {
-    slug: 'live-ca-inter-both', code: 'LIVE-G1G2', exam: 'CA Inter', kind: 'live', subject: 'Both groups',
-    title: 'CA Inter · Both groups · Live batch', status: 'Enrolling', off: '10% off',
-    blurb: 'Group 1 and Group 2 together, face to face in Kandivali or live online.', price: [38135.59], mrp: 42372.88,
-    buy: p('ca-inter-gr-i-ii-live-batch-face-to-face-live-online'), facts: [['Mode', 'Classroom + live online'], ['Groups', '1 and 2']], units: [...AA_UNITS, ...FMSM_UNITS],
-  },
+  // live batches are added from the admin panel (API: /api/live-batches) and shown on /live
 
   // books
   { slug: 'fr-pocket-book', code: 'FR-PB', exam: 'CA Final', kind: 'book', subject: 'FR', title: 'FR Pocket Book', blurb: 'Every Ind AS on a page or two, for the last week before the paper.', price: [475], buy: p('fr-pocket-book') },

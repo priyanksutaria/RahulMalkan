@@ -220,6 +220,31 @@ export async function getProduct(slug: string, signal?: AbortSignal) {
   return list.find((p) => p.slug === slug) ?? null;
 }
 
+/* ---------- live batches ---------- */
+
+export const BATCH_EXAMS = ['CA Foundation', 'CA Inter', 'CA Final', 'CFA'] as const;
+export const BATCH_MODES = [['both', 'Classroom + live online'], ['classroom', 'Classroom only'], ['online', 'Live online only']] as const;
+export const BATCH_STATUS = [['enrolling', 'Enrolling'], ['few-seats', 'Few seats left'], ['full', 'Batch full']] as const;
+export type BatchMode = (typeof BATCH_MODES)[number][0];
+export type BatchStatus = (typeof BATCH_STATUS)[number][0];
+
+export type LiveBatch = {
+  id: string; slug: string; title: string; exam: string; subject: string;
+  startDate: string; schedule: string; duration: string;
+  mode: BatchMode; modeLabel: string;
+  fee: number | null; total: number | null; mrp: number | null;
+  blurb: string; highlights: string[]; status: BatchStatus; payOnline: boolean;
+};
+export type AdminLiveBatch = LiveBatch & { visible: boolean; createdAt: string | null; updatedAt: string | null };
+export type BatchInput = {
+  title: string; exam: string; subject: string; startDate: string; schedule: string; duration: string;
+  mode: BatchMode; fee: number | null; mrp: number | null; blurb: string; highlights: string[];
+  status: BatchStatus; payOnline: boolean; visible: boolean;
+};
+
+export const getLiveBatches = (signal?: AbortSignal) =>
+  request<{ batches: LiveBatch[] }>('/api/live-batches', { signal }).then((r) => r.batches ?? []);
+
 export const createOrder = (body: CreateOrderBody) => request<CreatedOrder>('/api/orders', { method: 'POST', body, auth: 'student' });
 export const verifyOrder = (body: VerifyBody) => request<VerifiedOrder>('/api/orders/verify', { method: 'POST', body, auth: 'student' });
 
@@ -264,6 +289,15 @@ export async function adminLogin(password: string) {
   return r.token;
 }
 export const adminLogout = () => adminToken.clear();
+
+export const adminBatches = (signal?: AbortSignal) =>
+  request<{ batches: AdminLiveBatch[] }>('/api/admin/live-batches', { auth: true, signal }).then((r) => r.batches ?? []);
+export const adminCreateBatch = (body: BatchInput) =>
+  request<{ batch: AdminLiveBatch }>('/api/admin/live-batches', { method: 'POST', body, auth: true }).then((r) => r.batch);
+export const adminPatchBatch = (id: string, patch: Partial<BatchInput>) =>
+  request<{ batch: AdminLiveBatch }>(`/api/admin/live-batches/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch, auth: true }).then((r) => r.batch);
+export const adminDeleteBatch = (id: string) =>
+  request<{ ok?: boolean }>(`/api/admin/live-batches/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true });
 
 export const adminFiles = (signal?: AbortSignal) =>
   request<{ files: (AdminFreeFile & { _id?: string })[] }>('/api/admin/free-files', { auth: true, signal }).then((r) => (r.files ?? []).map(withId));

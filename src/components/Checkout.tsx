@@ -1,4 +1,4 @@
-import { BooksIcon, CheckIcon, GoogleDriveLogoIcon, InfoIcon, LockSimpleIcon, MonitorPlayIcon, ShieldCheckIcon, SpinnerGapIcon, TruckIcon, UserCircleIcon, WarningCircleIcon, WhatsappLogoIcon, XIcon } from '@phosphor-icons/react';
+import { BooksIcon, ChalkboardTeacherIcon, CheckIcon, GoogleDriveLogoIcon, InfoIcon, LockSimpleIcon, MonitorPlayIcon, ShieldCheckIcon, SpinnerGapIcon, TruckIcon, UserCircleIcon, WarningCircleIcon, WhatsappLogoIcon, XIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { type FormEvent, type ReactNode, type Ref, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -42,8 +42,8 @@ function loadRazorpay() {
 /* ---------- product prices (server numbers, cached for 5 minutes) ---------- */
 
 let productCache: { at: number; p: Promise<Product[]> } | null = null;
-function loadProducts() {
-  if (!productCache || Date.now() - productCache.at > 300_000) {
+function loadProducts(fresh = false) {
+  if (fresh || !productCache || Date.now() - productCache.at > 300_000) {
     const p = getProducts();
     productCache = { at: Date.now(), p };
     p.catch(() => { productCache = null; });
@@ -141,6 +141,8 @@ export default function Checkout({ slug, variantIndex, open, onClose }: { slug: 
   const fetchProduct = useCallback(() => {
     setLoading(true); setLoadErr(null);
     loadProducts()
+      // A live batch added after the list was cached: ask the server once more.
+      .then((list) => (list.some((x) => x.slug === slug) ? list : loadProducts(true)))
       .then((list) => {
         const p = list.find((x) => x.slug === slug) ?? null;
         setProduct(p);
@@ -431,7 +433,7 @@ export default function Checkout({ slug, variantIndex, open, onClose }: { slug: 
                     {!signedIn && !note && (
                       <p className="flex items-start gap-2 rounded-[14px] bg-card px-3.5 py-3 text-[14px] leading-snug text-ink-2 ring-1 ring-line">
                         <InfoIcon size={18} weight="fill" className="mt-px shrink-0 text-brand" />
-                        <span>Sign in first. Your course access, PDF copies and tracking then appear under My courses.</span>
+                        <span>{kind === 'live' ? 'Sign in first. Your batch details and class links then appear under My courses.' : 'Sign in first. Your course access, PDF copies and tracking then appear under My courses.'}</span>
                       </p>
                     )}
                     <button type="submit" className="btn w-full !min-h-[58px] !text-[17px] disabled:cursor-not-allowed disabled:opacity-60" disabled={busy || !variant || !signedIn} aria-busy={busy}>
@@ -537,7 +539,7 @@ function Summary({ loading, error, retry, product, variant, cover, fallbackTitle
           <>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-2 text-[13.5px] font-semibold text-white">{variant.label}</span>
-              <span className="tag brand">{variant.ships ? <><TruckIcon size={13} weight="bold" /> Ships to you</> : <><MonitorPlayIcon size={13} weight="bold" /> Digital access</>}</span>
+              <span className="tag brand">{variant.ships ? <><TruckIcon size={13} weight="bold" /> Ships to you</> : product?.kind === 'live' ? <><ChalkboardTeacherIcon size={13} weight="bold" /> Live batch</> : <><MonitorPlayIcon size={13} weight="bold" /> Digital access</>}</span>
             </div>
             <dl className="m-0 flex flex-col gap-2.5 pt-1 text-[15px]">
               <div className="flex justify-between gap-4"><dt className="text-ink-2">Price excluding GST</dt><dd className="num m-0 font-semibold">{rupees(variant.price)}</dd></div>

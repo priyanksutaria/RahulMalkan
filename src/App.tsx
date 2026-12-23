@@ -3,11 +3,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { AnimatePresence, motion } from 'motion/react';
 import { Suspense, lazy, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { CommandKProvider } from './components/CommandK';
 import Footer from './components/Footer';
 import Nav from './components/Nav';
 import Preloader from './components/Preloader';
+import SeoHead from './components/SeoHead';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import CourseDetail from './pages/CourseDetail';
@@ -74,6 +75,7 @@ export default function App() {
   return (
     <CommandKProvider>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-white focus:p-3">Skip to content</a>
+      <SeoHead />
       <Preloader />
       <Nav />
       <AnimatePresence mode="wait" onExitComplete={toTop}>
@@ -84,7 +86,8 @@ export default function App() {
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:slug" element={<CourseDetail />} />
             <Route path="/live" element={<Live />} />
-            <Route path="/free" element={<Free />} />
+            <Route path="/free-material" element={<Free />} />
+            <Route path="/free" element={<Navigate to="/free-material" replace />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/legal/:slug" element={<Legal />} />

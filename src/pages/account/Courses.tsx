@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, BooksIcon, CalendarBlankIcon, HourglassMediumIcon, LockKeyIcon, WhatsappLogoIcon } from '@phosphor-icons/react';
+import { ArrowUpRightIcon, BooksIcon, CalendarBlankIcon, ChalkboardTeacherIcon, HourglassMediumIcon, LockKeyIcon, WhatsappLogoIcon } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router';
 import { CourseCover } from '../../components/Bits';
@@ -30,7 +30,7 @@ function CourseRow({ o, onTrack }: { o: StudentOrder; onTrack: () => void }) {
     <article className="grid overflow-hidden rounded-[20px] bg-card ring-1 ring-line md:grid-cols-[minmax(220px,300px)_1fr]">
       <div className="p-4 pb-0 md:p-5 md:pr-0">
         <div className="overflow-hidden rounded-[14px]">
-          {c ? <CourseCover c={c} poster /> : <div className="grid aspect-[16/10] place-items-center bg-paper-2 text-brand"><BooksIcon size={40} weight="duotone" /></div>}
+          {c ? <CourseCover c={c} poster /> : <div className="grid aspect-[16/10] place-items-center bg-paper-2 text-brand">{o.kind === 'live' ? <ChalkboardTeacherIcon size={40} weight="duotone" /> : <BooksIcon size={40} weight="duotone" />}</div>}
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-5 p-5 sm:p-6">

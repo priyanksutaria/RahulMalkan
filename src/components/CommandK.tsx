@@ -14,7 +14,7 @@ type Item = { group: string; label: string; meta: string; go: string; external?:
 const PAGES: Item[] = [
   { group: 'Pages', label: 'All courses', meta: 'Screener', go: '/courses' },
   { group: 'Pages', label: 'Live batches', meta: 'Classroom and online', go: '/live' },
-  { group: 'Pages', label: 'Free library', meta: 'PDFs, groups', go: '/free' },
+  { group: 'Pages', label: 'Free library', meta: 'PDFs, groups', go: '/free-material' },
   { group: 'Pages', label: 'About Prof. Malkan', meta: 'Faculty', go: '/about' },
   { group: 'Pages', label: 'Contact', meta: 'Call, WhatsApp, visit', go: '/contact' },
 ];
