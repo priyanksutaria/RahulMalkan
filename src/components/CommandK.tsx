@@ -2,7 +2,7 @@ import { ArrowUpRightIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { COURSES, FREE, priceLabel } from '../data/catalog';
+import { COURSES, FREE, SUPER5, priceLabel } from '../data/catalog';
 import { EASE } from '../lib/motion';
 
 type Ctx = { open: () => void };
@@ -26,6 +26,7 @@ const ALL: Item[] = [
     meta: priceLabel(c),
     go: `/courses/${c.slug}`,
   })),
+  { group: 'Free', label: SUPER5.title, meta: SUPER5.subject, go: SUPER5.href, external: true },
   ...FREE.map((f) => ({ group: 'Free', label: f.title, meta: f.exam === 'All' ? f.type : `${f.exam}, ${f.type}`, go: f.href, external: true })),
   ...PAGES,
 ];

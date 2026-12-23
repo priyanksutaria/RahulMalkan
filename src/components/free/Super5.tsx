@@ -7,7 +7,7 @@ import { fileSize } from '../../lib/api';
 import { Magnetic, Reveal, Words } from '../../lib/motion';
 
 /**
- * The Super 5 Marathon notes, first thing under the hero: the real cover as a
+ * The Super 5 Marathon notes, in a section of their own right under the hero: the real cover as a
  * booklet on the desk and one download. The strip above the nav links here
  * (/free-material#super-5), so the section scrolls itself into view for that hash.
  */
@@ -26,7 +26,7 @@ export default function Super5() {
   }, [hash, reduce]);
 
   return (
-    <section ref={ref} id="super-5" aria-labelledby="super-5-h" className="fl-dark scroll-mt-4 overflow-hidden bg-brand-dk py-[clamp(64px,8vw,120px)] text-paper">
+    <section ref={ref} id="super-5" aria-labelledby="super-5-h" className="fl-dark relative scroll-mt-4 overflow-hidden bg-brand-dk py-[clamp(64px,8vw,120px)] text-paper">
       <div className="wrap grid items-center gap-[clamp(48px,6vw,96px)] lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
         <a
           href={SUPER5.href} target="_blank" rel="noopener"

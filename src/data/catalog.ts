@@ -271,7 +271,6 @@ export const FREE: FreeFile[] = [
   { exam: 'CA Final', type: 'Text book', title: 'AFM Text Book', href: up('final', 'AFM-Text-book.pdf') },
   { exam: 'CA Final', type: 'Compiler', title: 'AFM Compiler 7.0 · Vol I', href: up('final', 'CA-FINAL-AFM-COMPILER-7.0-VOLIME-I.pdf') },
   { exam: 'CA Final', type: 'Compiler', title: 'AFM Compiler 7.0 · Vol II', href: up('final', 'CA-FINAL-AFM-COMPILER-7.0-VOLIME-II.pdf') },
-  { exam: 'CA Inter', type: 'Revision', title: 'Super 5 Marathon Notes · Advanced Accounting', href: up('inter', 'Super-5-Marathon-Advanced-Accounting.pdf') },
   { exam: 'CA Inter', type: 'Text book', title: 'Advanced Accounting Text Book', href: up('inter', 'CA-Inter-Advanced-accounting.pdf') },
   { exam: 'CA Inter', type: 'Compiler', title: 'Advanced Accounting Compiler 5.0 · Vol I', href: up('inter', 'Advancec-Accounting-compiler-5.0-Volume-I.pdf') },
   { exam: 'CA Inter', type: 'Compiler', title: 'Advanced Accounting Compiler 5.0 · Vol II', href: up('inter', 'Advancec-Accounting-compiler-5.0-Volume-II.pdf') },

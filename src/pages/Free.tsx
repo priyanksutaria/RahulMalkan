@@ -3,7 +3,7 @@ import { useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { fileSize, getFreeFiles } from '../lib/api';
-import { SOCIAL } from '../data/catalog';
+import { SOCIAL, SUPER5 } from '../data/catalog';
 import { Arrow, ArrowUR, Reveal, Words } from '../lib/motion';
 import FreeHero from '../components/free/FreeHero';
 import DriveCabinet from '../components/free/DriveCabinet';
@@ -28,7 +28,7 @@ export default function Free() {
     getFreeFiles(ctrl.signal)
       .then((rows) => {
         const live: Item[] = rows
-          .filter((r) => r.url && r.title)
+          .filter((r) => r.url && r.title && r.url !== SUPER5.href) // the marathon notes have their own section
           .map((r) => ({
             exam: r.exam || 'All',
             type: r.type || 'Text book',
