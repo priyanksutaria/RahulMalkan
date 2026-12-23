@@ -1,8 +1,8 @@
-import { BooksIcon, CaretDownIcon, ListIcon, MagnifyingGlassIcon, PackageIcon, SignOutIcon, UserIcon, XIcon } from '@phosphor-icons/react';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
+import { AsteriskIcon, BooksIcon, CaretDownIcon, ListIcon, MagnifyingGlassIcon, PackageIcon, SignOutIcon, UserIcon, XIcon } from '@phosphor-icons/react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
-import { CONTACT, NEXT_BATCH, SOCIAL, ytUrl } from '../data/catalog';
+import { CONTACT, NEXT_BATCH, SOCIAL, SUPER5, super5Upcoming, ytUrl } from '../data/catalog';
 import { firstName, initial, useAuth } from '../lib/auth';
 import { ArrowUR, EASE } from '../lib/motion';
 import { useCommandK } from './CommandK';
@@ -22,6 +22,61 @@ export function Logo({ light = false }: { light?: boolean }) {
       <RMMark tone={light ? 'petrol' : 'paper'} className="h-[36px] w-auto overflow-visible" />
       <span className="h whitespace-nowrap text-[21px] max-[380px]:hidden">Rahul Malkan</span>
     </Link>
+  );
+}
+
+type StripItem = { tag: string; text: string; cta: string; href?: string; to?: string };
+
+/**
+ * The dark strip above the nav: the new batch and the Super 5 Marathon notes, looping
+ * side by side. Pointing at it or tabbing into it stops the loop; with reduced motion
+ * it stands still and scrolls sideways instead.
+ */
+function TopStrip() {
+  const reduce = useReducedMotion();
+  const items: StripItem[] = [
+    { tag: 'New batch', text: 'CA Final FR starts 2 Jan 2027', cta: 'Watch the intro', href: ytUrl(NEXT_BATCH.video) },
+    {
+      tag: 'Free notes',
+      text: `${SUPER5.title}, ${SUPER5.subject}${super5Upcoming() ? `, for the marathon on ${SUPER5.dates}` : ''}`,
+      cta: 'Download free',
+      to: '/free-material#super-5',
+    },
+  ];
+  const cls = 'group inline-flex shrink-0 items-center gap-3 whitespace-nowrap text-white no-underline';
+  const set = (copy: boolean) => (
+    <span aria-hidden={copy || undefined} className="flex shrink-0 items-center gap-8 pr-8">
+      {items.map((it) => {
+        const inner = (
+          <>
+            <span className="tag hi !py-1">{it.tag}</span>
+            <span>{it.text}</span>
+            <span className="inline-flex items-center gap-1 font-bold text-hi group-hover:underline">{it.cta} <ArrowUR size={13} /></span>
+          </>
+        );
+        const tab = copy ? -1 : undefined;
+        return (
+          <span key={it.tag} className="flex shrink-0 items-center gap-8">
+            {it.to
+              ? <Link to={it.to} className={cls} tabIndex={tab}>{inner}</Link>
+              : <a href={it.href} target="_blank" rel="noopener" className={cls} tabIndex={tab}>{inner}</a>}
+            <AsteriskIcon size={16} weight="bold" aria-hidden="true" className="shrink-0 text-hi/60" />
+          </span>
+        );
+      })}
+    </span>
+  );
+  return (
+    <div role="region" aria-label="Announcements" className="mq-host overflow-hidden bg-ink text-[14px] font-medium">
+      {reduce ? (
+        <div className="no-scrollbar flex overflow-x-auto px-5 py-2.5" data-lenis-prevent>{set(false)}</div>
+      ) : (
+        <div className="mq py-2.5" style={{ animationDuration: '46s' }}>
+          <span className="flex shrink-0">{set(false)}{set(true)}</span>
+          <span aria-hidden="true" className="flex shrink-0">{set(true)}{set(true)}</span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -46,13 +101,7 @@ export default function Nav() {
 
   return (
     <>
-      <a href={ytUrl(NEXT_BATCH.video)} target="_blank" rel="noopener" className="group block bg-ink text-white no-underline">
-        <div className="wrap flex items-center justify-center gap-3 py-2.5 text-[14px] font-medium">
-          <span className="tag hi !py-1">New batch</span>
-          <span className="truncate">CA Final FR starts 2 Jan 2027</span>
-          <span className="hidden items-center gap-1 font-bold text-hi sm:inline-flex">Watch the intro <ArrowUR size={13} /></span>
-        </div>
-      </a>
+      <TopStrip />
 
       <motion.header
         className="sticky top-0 z-50 px-3 pt-3 sm:px-5"

@@ -271,6 +271,7 @@ export const FREE: FreeFile[] = [
   { exam: 'CA Final', type: 'Text book', title: 'AFM Text Book', href: up('final', 'AFM-Text-book.pdf') },
   { exam: 'CA Final', type: 'Compiler', title: 'AFM Compiler 7.0 · Vol I', href: up('final', 'CA-FINAL-AFM-COMPILER-7.0-VOLIME-I.pdf') },
   { exam: 'CA Final', type: 'Compiler', title: 'AFM Compiler 7.0 · Vol II', href: up('final', 'CA-FINAL-AFM-COMPILER-7.0-VOLIME-II.pdf') },
+  { exam: 'CA Inter', type: 'Revision', title: 'Super 5 Marathon Notes · Advanced Accounting', href: up('inter', 'Super-5-Marathon-Advanced-Accounting.pdf') },
   { exam: 'CA Inter', type: 'Text book', title: 'Advanced Accounting Text Book', href: up('inter', 'CA-Inter-Advanced-accounting.pdf') },
   { exam: 'CA Inter', type: 'Compiler', title: 'Advanced Accounting Compiler 5.0 · Vol I', href: up('inter', 'Advancec-Accounting-compiler-5.0-Volume-I.pdf') },
   { exam: 'CA Inter', type: 'Compiler', title: 'Advanced Accounting Compiler 5.0 · Vol II', href: up('inter', 'Advancec-Accounting-compiler-5.0-Volume-II.pdf') },
@@ -285,6 +286,24 @@ export const FREE: FreeFile[] = [
   { exam: 'CA Inter', type: 'Revision', title: 'CA Inter sprint series', href: yt('PLrM06cfWfK6ac5yQATW-2-Ydni1jOp1QK') },
   ...TELEGRAM.map((t) => ({ exam: 'All' as const, type: 'Group' as const, title: `Telegram · ${t.label}`, href: t.href })),
 ];
+
+/**
+ * Super 5 Marathon: the CA Inter Advanced Accounting revision series on 31 Dec 2026 and 1 Jan 2027.
+ * Its notes lead the free library and ride the strip above the nav. Once the second day is over
+ * the dates drop off; the notes stay.
+ */
+export const SUPER5 = {
+  title: 'Super 5 Marathon Notes',
+  subject: 'CA Inter Advanced Accounting',
+  dates: '31 Dec and 1 Jan',
+  href: up('inter', 'Super-5-Marathon-Advanced-Accounting.pdf'),
+  cover: '/covers/super-5-marathon.webp',
+  pages: 236,
+  chapters: 30,
+  bytes: 6297910,
+  until: Date.parse('2027-01-02T00:00:00+05:30'),
+};
+export const super5Upcoming = () => Date.now() < SUPER5.until;
 
 export const EXAMS: { id: Exam; blurb: string }[] = [
   { id: 'CFA', blurb: 'The full Level I course: lectures, notes, 75 MCQs a reading and mocks, with a 7-day free trial.' },

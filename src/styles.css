@@ -119,7 +119,7 @@ body {
   @keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent) } 100% { box-shadow: 0 0 0 10px transparent } }
 
   .mq { display: flex; width: max-content; animation: mq 40s linear infinite; }
-  .mq-host:hover .mq { animation-play-state: paused; }
+  .mq-host:hover .mq, .mq-host:focus-within .mq { animation-play-state: paused; }
   @keyframes mq { to { transform: translateX(-50%); } }
 
   .ul { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .4s var(--ease-out-expo); text-decoration: none; }

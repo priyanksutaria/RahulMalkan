@@ -7,6 +7,7 @@ import { SOCIAL } from '../data/catalog';
 import { Arrow, ArrowUR, Reveal, Words } from '../lib/motion';
 import FreeHero from '../components/free/FreeHero';
 import DriveCabinet from '../components/free/DriveCabinet';
+import Super5 from '../components/free/Super5';
 import Bay from '../components/free/Shelf';
 import { FileList, Tickets } from '../components/free/Loose';
 import { EXTRAS, FALLBACK, type Item, isPdf, knownBytes, knownSize } from '../components/free/data';
@@ -58,6 +59,8 @@ export default function Free() {
   return (
     <>
       <FreeHero files={files} onBrowse={browse} />
+
+      <Super5 />
 
       <DriveCabinet />
 

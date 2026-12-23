@@ -7,7 +7,7 @@ export type Item = Omit<FreeFile, 'exam' | 'type'> & { exam: string; type: strin
 /** Sizes of the PDFs as uploaded (Dec 2026), so the build-time list shows them too. */
 const KNOWN_SIZE: Record<string, number> = {
   'FR-Book-1.pdf': 7857582, 'FR-Book-2.pdf': 7131458, 'FR-VOLUME-I.pdf': 4987600, 'FR-VOLUME-II.pdf': 4680264,
-  'FR-VOLUME-III.pdf': 4424858, 'FR-VOLUME-IV.pdf': 811929, 'AFM-Text-book.pdf': 5065894,
+  'Super-5-Marathon-Advanced-Accounting.pdf': 6297910, 'FR-VOLUME-III.pdf': 4424858, 'FR-VOLUME-IV.pdf': 811929, 'AFM-Text-book.pdf': 5065894,
   'CA-FINAL-AFM-COMPILER-7.0-VOLIME-I.pdf': 4469601, 'CA-FINAL-AFM-COMPILER-7.0-VOLIME-II.pdf': 5104765,
   'CA-Inter-Advanced-accounting.pdf': 5403165, 'Advancec-Accounting-compiler-5.0-Volume-I.pdf': 6694215,
   'Advancec-Accounting-compiler-5.0-Volume-II.pdf': 6129467, 'Advanced-Accounting-Sprint-Series.pdf': 3041735,
