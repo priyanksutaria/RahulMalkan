@@ -54,8 +54,8 @@ export default function About() {
       <section className="bg-paper-2">
         <div className="wrap grid grid-cols-3 gap-6 py-14 md:py-20">
           {[[<CountUp key="a" to={50000} suffix="+" />, 'students taught'], [<CountUp key="b" to={20} suffix="+" format={false} />, 'years teaching'], ['3', 'CA levels taught']].map(([v, l], i) => (
-            <div key={i}>
-              <div className="d num text-[clamp(34px,5vw,76px)] leading-none">{v}</div>
+            <div key={i} className="@container">
+              <div className="d num whitespace-nowrap text-[length:min(clamp(34px,5vw,76px),26cqw)] leading-none">{v}</div>
               <div className="mt-2 text-[14px] text-ink-3 md:text-[16px]">{l}</div>
             </div>
           ))}

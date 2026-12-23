@@ -51,9 +51,9 @@ function Statement() {
       </Reveal>
       <div className="mt-[clamp(64px,8vw,112px)] grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
         {S.map((s, i) => (
-          <Reveal key={i} delay={i * 0.08} className="flex flex-col gap-4 border-t-2 border-ink pt-5">
+          <Reveal key={i} delay={i * 0.08} className="@container flex flex-col gap-4 border-t-2 border-ink pt-5">
             <span className="mono text-ink-3">{s.l}</span>
-            <span className="d num text-[clamp(56px,6.4vw,104px)] leading-[.85]">{s.v}</span>
+            <span className="d num whitespace-nowrap text-[length:min(clamp(56px,6.4vw,104px),26cqw)] leading-[.85]">{s.v}</span>
           </Reveal>
         ))}
       </div>
